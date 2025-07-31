@@ -1,4 +1,4 @@
-# fTable API Reference - Methods
+# FTable API Reference - Methods
 
 - [addRecord](#addrecord)
 - [closeChildRow](#closechildrow)
@@ -22,7 +22,7 @@
 - [recalcColumnWidthsOnce](#recalccolumnwidthsonce)
 - [reload](#reload)
 - [resetSorting](#resetsorting)
-- [resetTable](#api_methodsresettable)
+- [resetTable](#resettable)
 - [selectedRows](#selectedrows)
 - [selectRows](#selectrows)
 - [showCreateForm](#showcreateform)
@@ -35,7 +35,9 @@
 This method is used to add a new record to the table programmatically.
 
 ### Syntax:
-addRecord(options)
+```javascript
+table.addRecord(options)
+```
 
 ### Parameters:
 - **record**: The record object to add (required).
@@ -47,7 +49,9 @@ addRecord(options)
 
 ### Example:
 ```javascript
-$('#StudentTableContainer').ftable('addRecord', {
+const table = new FTable('#StudentTableContainer', { /*...*/ });
+
+table.addRecord({
     record: {
         Name: 'My full Student name',
         EmailAddress: 'test123@example.com',
@@ -67,13 +71,16 @@ $('#StudentTableContainer').ftable('addRecord', {
 
 ## closeChildRow
 
-Closes an open child row for a table row. Used internally by fTable to close child tables. See [openChildRow](#openchildrow).
+Closes an open child row for a table row. Used internally by FTable to close child tables. See [openChildRow](#openchildrow).
 
 ### Syntax:
-closeChildRow(row)
+```javascript
+table.closeChildRow(row)
+```
 
 ### Parameters:
-- **row**: The jQuery row object.
+- **row**: The DOM row element.
+
 ---
 
 ## closeChildTable
@@ -81,10 +88,12 @@ closeChildRow(row)
 Closes an open child table for a table row.
 
 ### Syntax:
-closeChildTable(row, closed)
+```javascript
+table.closeChildTable(row, closed)
+```
 
 ### Parameters:
-- **row**: The jQuery row object.
+- **row**: The DOM row element.
 - **closed**: Callback function called when the child table is closed.
 
 ---
@@ -94,7 +103,9 @@ closeChildTable(row, closed)
 Changes the visibility of a column.
 
 ### Syntax:
-changeColumnVisibility(columnName, visibility)
+```javascript
+table.changeColumnVisibility(columnName, visibility)
+```
 
 ### Parameters:
 - **columnName**: The name of the column.
@@ -107,7 +118,9 @@ changeColumnVisibility(columnName, visibility)
 Deletes an existing record from the table programmatically.
 
 ### Syntax:
-deleteRecord(options)
+```javascript
+table.deleteRecord(options)
+```
 
 ### Parameters:
 - **key**: The key (ID) of the record to delete (required).
@@ -119,7 +132,9 @@ deleteRecord(options)
 
 ### Example:
 ```javascript
-$('#StudentTableContainer').ftable('deleteRecord', {
+const table = new FTable('#StudentTableContainer', { /*...*/ });
+
+table.deleteRecord({
     key: 42
 });
 ```
@@ -128,13 +143,15 @@ $('#StudentTableContainer').ftable('deleteRecord', {
 
 ## deleteRows
 
-Deletes the specified rows from the server and table. This method can be combined with selectedRows method. Thus, you can get selected rows and pass to deleteRows method to delete them
+Deletes the specified rows from the server and table. This method can be combined with selectedRows method. Thus, you can get selected rows and pass to deleteRows method to delete them.
 
 ### Syntax:
-deleteRows(rows)
+```javascript
+table.deleteRows(rows)
+```
 
 ### Parameters:
-- **rows**: A jQuery selection of rows to delete.
+- **rows**: An array or NodeList of row elements to delete.
 
 ---
 
@@ -143,10 +160,12 @@ deleteRows(rows)
 Deselects the specified rows from the table.
 
 ### Syntax:
-deleteRows(rows)
+```javascript
+table.deselectRows(rows)
+```
 
 ### Parameters:
-- **rows**: A jQuery selection of rows to deselect.
+- **rows**: An array or NodeList of row elements to deselect.
 
 ---
 
@@ -154,53 +173,73 @@ deleteRows(rows)
 
 Completely removes the table from its container.
 
+### Syntax:
+```javascript
+table.destroy()
+```
+
 ---
 
 ## editRecordByKey
 
-Forces the edit dialog of a record to open
+Forces the edit dialog of a record to open.
 
 ### Syntax:
-editRecordByKey(keyfieldValue)
+```javascript
+table.editRecordByKey(keyFieldValue)
+```
 
-### Example
-```
-    // to force the editDialog to open
-    const hash = window.location.hash;
-    const match = hash.match(/edit=(\d+)/);
+### Example:
+```javascript
+const table = new FTable('#MyTableContainer', { /*...*/ });
+
+// To force the editDialog to open
+const hash = window.location.hash;
+const match = hash.match(/edit=(\d+)/);
+if (match) {
     const idToEdit = match[1];
-    $('#MyTableContainer').ftable('editRecordByKey', idToEdit);
+    table.editRecordByKey(idToEdit);
+}
 ```
-This example allows to link from other HTML pages to the page containing this JS with something like mypage.html#edit=123 
-This will then open the MyTableContainer fTable edit dialog for row with key valye 123 (if the row is present, can be a problem if paging is on, but see `editRecordViaAjax`)
+
+This example allows linking from other HTML pages to the page containing this JS with something like `mypage.html#edit=123`. This will then open the MyTableContainer FTable edit dialog for row with key value 123 (if the row is present, can be a problem if paging is on, but see `editRecordViaAjax`).
 
 ---
 
 ## editRecordViaAjax
 
-Forces the edit dialog of a record to open
+Forces the edit dialog of a record to open via AJAX.
 
 ### Syntax:
-editRecordViaAjax(keyfieldValue, myAjaxUrl);
+```javascript
+table.editRecordViaAjax(keyFieldValue, myAjaxUrl)
+```
 
-### Example
-```
-    // to force the editDialog to open
-    const hash = window.location.hash;
-    const match = hash.match(/edit=(\d+)/);
+### Example:
+```javascript
+const table = new FTable('#MyTableContainer', { /*...*/ });
+
+// To force the editDialog to open
+const hash = window.location.hash;
+const match = hash.match(/edit=(\d+)/);
+if (match) {
     const idToEdit = match[1];
-    $('#MyTableContainer').ftable('editRecordViaAjax', idToEdit, myAjaxUrl);
+    table.editRecordViaAjax(idToEdit, myAjaxUrl);
+}
 ```
-The myAjaxUrl call will get the name and value of the key-field passed along and should respond with something like:
-```
-//Return result to fTable
+
+The `myAjaxUrl` call will get the name and value of the key-field passed along and should respond with something like:
+
+```php
+//Return result to FTable
 $fTableResult = [
     'Result' => "OK",
     'Record' => $row
 ];
-print json_encode($fTableResult);
+echo json_encode($fTableResult);
 ```
-Resulting json is then something like:
+
+Resulting JSON is then something like:
 ```json
 {
     "Result": "OK",
@@ -208,8 +247,7 @@ Resulting json is then something like:
 }
 ```
 
-This example allows to link from other HTML pages to the page containing this JS with something like mypage.html#edit=123 
-This will then open the MyTableContainer fTable edit dialog for row with key valye 123 (row content loaded via ajax request)
+This example allows linking from other HTML pages to the page containing this JS with something like `mypage.html#edit=123`. This will then open the MyTableContainer FTable edit dialog for row with key value 123 (row content loaded via AJAX request).
 
 ---
 
@@ -218,25 +256,34 @@ This will then open the MyTableContainer fTable edit dialog for row with key val
 Returns the child row for a table row. Used to add custom content to the child row.
 
 ### Syntax:
-getChildRow(row)
+```javascript
+table.getChildRow(row)
+```
 
 ### Parameters:
-- **row**: The jQuery row object.
+- **row**: The DOM row element.
 
 ---
 
 ## getRowByKey
 
-Returns the jQuery row object for a record via the key field's value of the record key.
+Returns the DOM row element for a record via the key field's value of the record key.
 
 ### Syntax:
-getRowByKey(keyValue)
+```javascript
+table.getRowByKey(keyValue)
+```
 
 ---
 
 ## getSortingInfo
 
-Returns an array of fieldnames with their current sorting (ASC/DESC).
+Returns an array of field names with their current sorting (ASC/DESC).
+
+### Syntax:
+```javascript
+const sortingInfo = table.getSortingInfo()
+```
 
 ---
 
@@ -245,10 +292,12 @@ Returns an array of fieldnames with their current sorting (ASC/DESC).
 Inverts the selection state of the specified row in the table.
 
 ### Syntax:
-invertRowSelection(row)
+```javascript
+table.invertRowSelection(row)
+```
 
 ### Parameters:
-- **row**: A jQuery row to invert.
+- **row**: A DOM row element to invert.
 
 ---
 
@@ -257,10 +306,12 @@ invertRowSelection(row)
 Returns `true` if the child row is open for the specified row.
 
 ### Syntax:
-isChildRowOpen(row)
+```javascript
+table.isChildRowOpen(row)
+```
 
 ### Parameters:
-- **row**: A jQuery row to check.
+- **row**: A DOM row element to check.
 
 ---
 
@@ -268,16 +319,23 @@ isChildRowOpen(row)
 
 Loads records from the server.
 
+### Syntax:
+```javascript
+table.load(postData, completeCallback)
+```
+
 ### Parameters:
 - **postData**: Optional data to send to the server.
 - **completeCallback**: Optional callback function called when loading is complete.
 
 ### Example:
 ```javascript
-$('#PersonTable').ftable('load', { CityId: 2, Name: 'Halil' });
+const table = new FTable('#PersonTable', { /*...*/ });
+
+table.load({ CityId: 2, Name: 'Halil' });
 ```
 
-If parameters are given via the load-call and the same parameters exist in the listQueryParams option, the ones in the load-call add/override params defined in the listQueryParams option.
+If parameters are given via the load call and the same parameters exist in the `listQueryParams` option, the ones in the load call add/override params defined in the `listQueryParams` option.
 
 ---
 
@@ -286,10 +344,12 @@ If parameters are given via the load-call and the same parameters exist in the l
 Opens a child row for a table row. Used to show custom content.
 
 ### Syntax:
-openChildRow(row)
+```javascript
+table.openChildRow(row)
+```
 
 ### Parameters:
-- **row**: A jQuery row for which to open a child row.
+- **row**: A DOM row element for which to open a child row.
 
 ---
 
@@ -297,92 +357,123 @@ openChildRow(row)
 
 Opens a child table for a table row.
 
+### Syntax:
+```javascript
+table.openChildTable(row, tableOptions, opened)
+```
+
 ### Parameters:
-- **row**: The jQuery row object.
-- **tableOptions**: Standard fTable options for the child table.
+- **row**: The DOM row element.
+- **tableOptions**: Standard FTable options for the child table.
 - **opened**: Callback function called when the child table is opened.
 
 ### Example:
 ```javascript
-Phones: {
-    title: '',
-    width: '5%',
-    sorting: false,
-    edit: false,
-    create: false,
-    listClass: 'child-opener-image-column',
-    display: function (personData) {
-        // Create an image that will be used to open the child table
-        var $img = $('<img class="child-opener-image" src="/Content/images/Misc/phone.png" title="Edit phone numbers" />');
-        // Open child table when user clicks the image
-        $img.click(function () {
-            $('#PersonTable').ftable('openChildTable',
-                $img.closest('tr'),
-                {
-                    title: personData.record.Name + ' - Phone numbers',
-                    actions: {
-                        listAction: '/PagingPerson/PhoneList?PersonId=' + personData.record.PersonId,
-                        deleteAction: '/PagingPerson/DeletePhone',
-                        updateAction: '/PagingPerson/UpdatePhone',
-                        cloneAction: '/PagingPerson/ClonePhone',
-                        createAction: '/PagingPerson/CreatePhone?PersonId=' + personData.record.PersonId
-                    },
-                    fields: {
-                        PhoneId: {
-                            key: true,
-                            create: false,
-                            edit: false,
-                            list: false
-                        },
-                        PhoneType: {
-                            title: 'Phone type',
-                            width: '30%',
-                            options: { '1': 'Home phone', '2': 'Office phone', '3': 'Cell phone' }
-                        },
-                        Number: {
-                            title: 'Phone Number',
-                            width: '30%'
-                        },
-                        RecordDate: {
-                            title: 'Record date',
-                            width: '20%',
-                            type: 'date',
-                            displayFormat: 'dd.mm.yy',
-                            create: false,
-                            edit: false
+const table = new FTable('#PersonTable', {
+    // ... other options
+    fields: {
+        // ... other fields
+        Phones: {
+            title: '',
+            width: '5%',
+            sorting: false,
+            edit: false,
+            create: false,
+            listClass: 'child-opener-image-column',
+            display: function (personData) {
+                // Create an image that will be used to open the child table
+                const img = document.createElement('img');
+                img.className = 'child-opener-image';
+                img.src = '/Content/images/Misc/phone.png';
+                img.title = 'Edit phone numbers';
+                
+                // Open child table when user clicks the image
+                img.addEventListener('click', function () {
+                    table.openChildTable(
+                        img.closest('tr'),
+                        {
+                            title: personData.record.Name + ' - Phone numbers',
+                            actions: {
+                                listAction: '/PagingPerson/PhoneList?PersonId=' + personData.record.PersonId,
+                                deleteAction: '/PagingPerson/DeletePhone',
+                                updateAction: '/PagingPerson/UpdatePhone',
+                                cloneAction: '/PagingPerson/ClonePhone',
+                                createAction: '/PagingPerson/CreatePhone?PersonId=' + personData.record.PersonId
+                            },
+                            fields: {
+                                PhoneId: {
+                                    key: true,
+                                    create: false,
+                                    edit: false,
+                                    list: false
+                                },
+                                PhoneType: {
+                                    title: 'Phone type',
+                                    width: '30%',
+                                    options: { '1': 'Home phone', '2': 'Office phone', '3': 'Cell phone' }
+                                },
+                                Number: {
+                                    title: 'Phone Number',
+                                    width: '30%'
+                                },
+                                RecordDate: {
+                                    title: 'Record date',
+                                    width: '20%',
+                                    type: 'date',
+                                    displayFormat: 'dd.mm.yy',
+                                    create: false,
+                                    edit: false
+                                }
+                            }
+                        }, 
+                        function (data) { // opened handler
+                            data.childTable.load();
                         }
-                    }
-                }, function (data) { // opened handler
-                    data.childTable.ftable('load');
+                    );
                 });
-        });
-        // Return image to show on the person row
-        return $img;
+                
+                // Return image to show on the person row
+                return img;
+            }
+        }
     }
-}
+});
 ```
 
 ---
 
 ## recalcColumnWidths
 
-Recalculate the column widths when a table becomes visible. Can be usefull in hidden tabs
+Recalculate the column widths when a table becomes visible. Can be useful in hidden tabs.
+
+### Syntax:
+```javascript
+table.recalcColumnWidths()
+```
 
 ---
 
 ## recalcColumnWidthsOnce
 
-Recalculate the column widths once when a table becomes visible. Can be usefull in hidden tabs but is only done the first time the table becomes visible. Example usage (as used in Events Made Easy wordpress plugin):
+Recalculate the column widths once when a table becomes visible. Can be useful in hidden tabs but is only done the first time the table becomes visible.
 
+### Syntax:
+```javascript
+table.recalcColumnWidthsOnce()
 ```
-    if (target == "tab-mailings" ) {
-        // do this only when the tab is active, to avoid doing mail lookups if not needed
-        // Delay the trigger to ensure the tab content is fully rendered
-        setTimeout(function() {
-            jQuery('#MailingsTableContainer').ftable('recalcColumnWidthsOnce');
-            jQuery('#MailingsLoadRecordsButton').trigger('click'); // custom button that triggers load with extra filters set
-        }, 100); // Adjust the delay as necessary
-    }
+
+Example usage (as used in Events Made Easy WordPress plugin):
+
+```javascript
+if (target == "tab-mailings") {
+    // Do this only when the tab is active, to avoid doing mail lookups if not needed
+    // Delay the trigger to ensure the tab content is fully rendered
+    setTimeout(function() {
+        const table = new FTable('#MailingsTableContainer', { /*...*/ });
+        table.recalcColumnWidthsOnce();
+        document.getElementById('MailingsLoadRecordsButton').click(); // custom button that triggers load with extra filters set
+    }, 100); // Adjust the delay as necessary
+}
 ```
 
 ---
@@ -390,6 +481,11 @@ Recalculate the column widths once when a table becomes visible. Can be usefull 
 ## reload
 
 Reloads records from the server using the last `postData`.
+
+### Syntax:
+```javascript
+table.reload(completeCallback)
+```
 
 ### Parameters:
 - **completeCallback**: Optional callback function called when reloading is complete.
@@ -400,25 +496,42 @@ Reloads records from the server using the last `postData`.
 
 Resets the table sorting to its default defined settings.
 
+### Syntax:
+```javascript
+table.resetSorting()
+```
+
 ---
 
 ## resetTable
 
 Resets the complete table to its default defined settings.
 
+### Syntax:
+```javascript
+table.resetTable()
+```
+
 ---
 
 ## selectedRows
 
-Returns all selected rows as a jQuery selection.
+Returns all selected rows as an array of DOM elements.
+
+### Syntax:
+```javascript
+const selectedRows = table.selectedRows()
+```
 
 ### Example:
 ```javascript
-var $selectedRows = $('#PersonTable').ftable('selectedRows');
-$selectedRows.each(function () {
-    var record = $(this).data('record');
-    var personId = record.PersonId;
-    var name = record.Name;
+const table = new FTable('#PersonTable', { /*...*/ });
+const selectedRows = table.selectedRows();
+
+selectedRows.forEach(function(row) {
+    const record = row.ftableRecord; // or however the record data is stored
+    const personId = record.PersonId;
+    const name = record.Name;
 });
 ```
 
@@ -429,16 +542,23 @@ $selectedRows.each(function () {
 Selects the specified rows.
 
 ### Syntax:
-selectRows(rows)
+```javascript
+table.selectRows(rows)
+```
 
 ### Parameters:
-- **rows**: A jQuery selection of rows to select.
+- **rows**: An array or NodeList of row elements to select.
 
 ---
 
 ## showCreateForm
 
 Programmatically opens a "create new record" form dialog.
+
+### Syntax:
+```javascript
+table.showCreateForm()
+```
 
 ---
 
@@ -447,7 +567,9 @@ Programmatically opens a "create new record" form dialog.
 Updates an existing record on the table programmatically.
 
 ### Syntax:
-updateRecord(options)
+```javascript
+table.updateRecord(options)
+```
 
 ### Parameters:
 - **record**: The record object to update (required).
@@ -459,7 +581,9 @@ updateRecord(options)
 
 ### Example:
 ```javascript
-$('#StudentTableContainer').ftable('updateRecord', {
+const table = new FTable('#StudentTableContainer', { /*...*/ });
+
+table.updateRecord({
     record: {
         StudentId: 42,
         Name: 'My full Student name',
