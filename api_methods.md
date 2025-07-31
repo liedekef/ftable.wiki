@@ -56,7 +56,7 @@ table.addRecordToTable({
         RecordDate: '2011-11-12'
 });
 ```
-If you want to update the backend server too, use performUpdate:
+If you want to update the backend server too, use performCreate:
 ```javascript
 async function addRecordWithServer(data) {
     try {
