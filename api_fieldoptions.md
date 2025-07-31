@@ -25,7 +25,6 @@
 - [searchable](#searchable)
 - [sorting](#sorting)
 - [title](#title)
-- [toolbarOptions](#toolbaroptions)
 - [tooltip](#tooltip)
 - [type](#type)
 - [visibility](#visibility)
@@ -450,13 +449,6 @@ All possible options:
 - **Type**: String
 - **Default**: None
 - **Description**: The column header in the table and label in the forms for this field.
-
----
-
-## toolbarOptions
-- **Type**: Object, Array, URL, or Function
-- **Default**: None
-- **Description**: Defines the source for an option list (e.g., combobox, radio buttons), but for the toolbar only. If not present, the value of `'options'` is taken. You can use this to create specific options for a toolbar dropdown while the regular column data is just text. In case of many data, this can be more efficient; or if you want to format the layout of the data on the server-side but still want to search specifically on options on the client-side.
 
 ---
 

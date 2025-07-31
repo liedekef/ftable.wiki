@@ -9,27 +9,25 @@
 - [recordsLoaded](#recordsloaded)
 - [recordUpdated](#recordupdated)
 - [selectionChanged](#selectionchanged)
-- [toolbarsearch](#toolbarsearch)
 
 ---
 
 ## Event Handling in FTable
 
-FTable uses standard event handling patterns. You can listen for events in two ways:
+FTable uses a custom event handling system. You can listen for events in two ways:
 
 ### Option 1: Event Callbacks in Configuration
+Any event is just an option:
 ```javascript
 const table = new FTable('#MyTableContainer', {
     // ... other options
-    events: {
-        formClosed: function(eventArgs) {
-            // Handle form closed event
-        },
-        recordAdded: function(eventArgs) {
-            // Handle record added event
-        }
-        // ... other event handlers
+    formClosed: function(eventArgs) {
+        // Handle form closed event
+    },
+    recordAdded: function(eventArgs) {
+        // Handle record added event
     }
+    // ... other event handlers
 });
 ```
 
@@ -37,7 +35,7 @@ const table = new FTable('#MyTableContainer', {
 ```javascript
 const table = new FTable('#MyTableContainer', { /*...*/ });
 
-table.addEventListener('recordAdded', function(eventArgs) {
+table.on('recordAdded', function(eventArgs) {
     // Handle record added event
 });
 ```
@@ -57,12 +55,10 @@ This event is raised when an edit or create form dialog is closed.
 ```javascript
 const table = new FTable('#MyTableContainer', {
     // ... other options
-    events: {
-        formClosed: function(eventArgs) {
-            console.log('Form closed:', eventArgs.formType);
-            if (eventArgs.formType === 'edit') {
-                console.log('Edited row:', eventArgs.row);
-            }
+    formClosed: function(eventArgs) {
+        console.log('Form closed:', eventArgs.formType);
+        if (eventArgs.formType === 'edit') {
+            console.log('Edited row:', eventArgs.row);
         }
     }
 });
@@ -84,18 +80,16 @@ This event is raised when an edit or create form is created for a record.
 ```javascript
 const table = new FTable('#MyTableContainer', {
     // ... other options
-    events: {
-        formCreated: function(eventArgs) {
-            console.log('Form created:', eventArgs.formType);
-            if (eventArgs.formType === 'edit') {
-                console.log('Editing record:', eventArgs.record);
-            }
+    formCreated: function(eventArgs) {
+        console.log('Form created:', eventArgs.formType);
+        if (eventArgs.formType === 'edit') {
+            console.log('Editing record:', eventArgs.record);
+        }
             
-            // You can modify the form after it's created
-            const nameField = eventArgs.form.querySelector('[name="Name"]');
-            if (nameField) {
-                nameField.style.backgroundColor = '#f0f0f0';
-            }
+        // You can modify the form after it's created
+        const nameField = eventArgs.form.querySelector('[name="Name"]');
+        if (nameField) {
+            nameField.style.backgroundColor = '#f0f0f0';
         }
     }
 });
@@ -115,14 +109,12 @@ This event is raised when a user successfully creates and saves a new record.
 ```javascript
 const table = new FTable('#MyTableContainer', {
     // ... other options
-    events: {
-        recordAdded: function(eventArgs) {
-            console.log('New record added:', eventArgs.record);
-            console.log('Server response:', eventArgs.serverResponse);
+    recordAdded: function(eventArgs) {
+        console.log('New record added:', eventArgs.record);
+        console.log('Server response:', eventArgs.serverResponse);
             
-            // Show a custom notification
-            alert('Record "' + eventArgs.record.Name + '" has been added successfully!');
-        }
+        // Show a custom notification
+        alert('Record "' + eventArgs.record.Name + '" has been added successfully!');
     }
 });
 ```
@@ -142,14 +134,12 @@ This event is raised when a user successfully deletes a record.
 ```javascript
 const table = new FTable('#MyTableContainer', {
     // ... other options
-    events: {
-        recordDeleted: function(eventArgs) {
-            console.log('Record deleted:', eventArgs.record);
-            console.log('Deleted row:', eventArgs.row);
+    recordDeleted: function(eventArgs) {
+        console.log('Record deleted:', eventArgs.record);
+        console.log('Deleted row:', eventArgs.row);
             
-            // Log the deletion
-            console.log('Deleted record with ID:', eventArgs.record.PersonId);
-        }
+        // Log the deletion
+        console.log('Deleted record with ID:', eventArgs.record.PersonId);
     }
 });
 ```
@@ -168,16 +158,14 @@ This event is raised when FTable loads records from the server and refreshes the
 ```javascript
 const table = new FTable('#MyTableContainer', {
     // ... other options
-    events: {
-        recordsLoaded: function(eventArgs) {
-            console.log('Records loaded:', eventArgs.records.length + ' records');
-            console.log('Server response:', eventArgs.serverResponse);
+    recordsLoaded: function(eventArgs) {
+        console.log('Records loaded:', eventArgs.records.length + ' records');
+        console.log('Server response:', eventArgs.serverResponse);
             
-            // Update a counter or status display
-            const statusElement = document.getElementById('recordCount');
-            if (statusElement) {
-                statusElement.textContent = 'Showing ' + eventArgs.records.length + ' records';
-            }
+        // Update a counter or status display
+        const statusElement = document.getElementById('recordCount');
+        if (statusElement) {
+            statusElement.textContent = 'Showing ' + eventArgs.records.length + ' records';
         }
     }
 });
@@ -198,17 +186,15 @@ This event is raised when a user successfully updates a record.
 ```javascript
 const table = new FTable('#MyTableContainer', {
     // ... other options
-    events: {
-        recordUpdated: function(eventArgs) {
-            console.log('Record updated:', eventArgs.record);
-            console.log('Updated row:', eventArgs.row);
+    recordUpdated: function(eventArgs) {
+        console.log('Record updated:', eventArgs.record);
+        console.log('Updated row:', eventArgs.row);
             
-            // Highlight the updated row temporarily
-            eventArgs.row.style.backgroundColor = '#ffffcc';
-            setTimeout(function() {
-                eventArgs.row.style.backgroundColor = '';
-            }, 2000);
-        }
+        // Highlight the updated row temporarily
+        eventArgs.row.style.backgroundColor = '#ffffcc';
+        setTimeout(function() {
+            eventArgs.row.style.backgroundColor = '';
+        }, 2000);
     }
 });
 ```
@@ -230,54 +216,19 @@ This event is raised when the selected rows on the table change.
 const table = new FTable('#MyTableContainer', {
     // ... other options
     selecting: true,
-    events: {
-        selectionChanged: function(eventArgs) {
-            console.log('Selection changed. Selected rows:', eventArgs.selectedRows.length);
+    selectionChanged: function(eventArgs) {
+        console.log('Selection changed. Selected rows:', eventArgs.selectedRows.length);
             
-            // Enable/disable bulk action buttons based on selection
-            const deleteButton = document.getElementById('bulkDeleteButton');
-            if (deleteButton) {
-                deleteButton.disabled = eventArgs.selectedRows.length === 0;
-            }
-            
-            // Show selected record details
-            if (eventArgs.selectedRows.length === 1) {
-                const record = eventArgs.selectedRows[0].ftableRecord;
-                console.log('Selected record:', record);
-            }
+        // Enable/disable bulk action buttons based on selection
+        const deleteButton = document.getElementById('bulkDeleteButton');
+        if (deleteButton) {
+            deleteButton.disabled = eventArgs.selectedRows.length === 0;
         }
-    }
-});
-```
-
----
-
-## toolbarsearch
-
-This event is raised when a search is performed using the toolbar search functionality.
-
-### Parameters:
-- **eventArgs.searchValues**: Object containing the search values for each field.
-- **eventArgs.searchOptions**: Object containing the search options/operators for each field.
-
-### Example:
-```javascript
-const table = new FTable('#MyTableContainer', {
-    // ... other options
-    toolbarsearch: true,
-    events: {
-        toolbarsearch: function(eventArgs) {
-            console.log('Search performed:', eventArgs.searchValues);
-            console.log('Search options:', eventArgs.searchOptions);
             
-            // Log search activity
-            const searchTerms = Object.keys(eventArgs.searchValues)
-                .filter(key => eventArgs.searchValues[key])
-                .map(key => key + ': ' + eventArgs.searchValues[key]);
-            
-            if (searchTerms.length > 0) {
-                console.log('Active search terms:', searchTerms.join(', '));
-            }
+        // Show selected record details
+        if (eventArgs.selectedRows.length === 1) {
+            const record = eventArgs.selectedRows[0].ftableRecord;
+            console.log('Selected record:', record);
         }
     }
 });
@@ -292,14 +243,12 @@ Always include error handling in your event handlers:
 
 ```javascript
 const table = new FTable('#MyTableContainer', {
-    events: {
-        recordAdded: function(eventArgs) {
-            try {
-                // Your event handling code here
-                console.log('Record added:', eventArgs.record);
-            } catch (error) {
-                console.error('Error in recordAdded event handler:', error);
-            }
+    recordAdded: function(eventArgs) {
+        try {
+            // Your event handling code here
+            console.log('Record added:', eventArgs.record);
+        } catch (error) {
+            console.error('Error in recordAdded event handler:', error);
         }
     }
 });
@@ -312,14 +261,12 @@ For events that fire frequently (like `selectionChanged`), consider debouncing:
 let selectionTimeout;
 
 const table = new FTable('#MyTableContainer', {
-    events: {
-        selectionChanged: function(eventArgs) {
-            clearTimeout(selectionTimeout);
-            selectionTimeout = setTimeout(function() {
-                // Debounced selection handling
-                updateSelectionUI(eventArgs.selectedRows);
-            }, 100);
-        }
+    selectionChanged: function(eventArgs) {
+        clearTimeout(selectionTimeout);
+        selectionTimeout = setTimeout(function() {
+            // Debounced selection handling
+            updateSelectionUI(eventArgs.selectedRows);
+        }, 100);
     }
 });
 ```
