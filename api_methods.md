@@ -11,6 +11,7 @@
 - [editRecordViaAjax](#editrecordviaajax)
 - [getChildRow](#getchildrow)
 - [getRowByKey](#getrowbykey)
+- [getSelectedRows](#getselectedrows)
 - [getSortingInfo](#getsortinginfo)
 - [invertRowSelection](#invertrowselection)
 - [isChildRowOpen](#ischildrowopen)
@@ -22,7 +23,6 @@
 - [reload](#reload)
 - [resetSorting](#resetsorting)
 - [resetTable](#resettable)
-- [selectedRows](#selectedrows)
 - [selectRows](#selectrows)
 - [showCreateForm](#showcreateform)
 - [updateRecord](#updaterecord)
@@ -142,7 +142,7 @@ table.deleteRecord({
 
 ## deleteRows
 
-Deletes the specified rows from the server and table. This method can be combined with selectedRows method. Thus, you can get selected rows and pass to deleteRows method to delete them.
+Deletes the specified rows from the server and table. This method can be combined with getSelectedRows method. Thus, you can get selected rows and pass to deleteRows method to delete them.
 
 ### Syntax:
 ```javascript
@@ -257,6 +257,29 @@ Returns the DOM row element for a record via the key field's value of the record
 ### Syntax:
 ```javascript
 table.getRowByKey(keyValue)
+```
+
+---
+
+## getSelectedRows
+
+Returns all selected rows as an array of DOM elements.
+
+### Syntax:
+```javascript
+const selectedRows = table.getSelectedRows()
+```
+
+### Example:
+```javascript
+const table = new FTable('#PersonTable', { /*...*/ });
+const selectedRows = table.getSelectedRows();
+
+selectedRows.forEach(function(row) {
+    const record = row.ftableRecord; // or however the record data is stored
+    const personId = record.PersonId;
+    const name = record.Name;
+});
 ```
 
 ---
@@ -495,29 +518,6 @@ Resets the complete table to its default defined settings.
 ### Syntax:
 ```javascript
 table.resetTable()
-```
-
----
-
-## selectedRows
-
-Returns all selected rows as an array of DOM elements.
-
-### Syntax:
-```javascript
-const selectedRows = table.selectedRows()
-```
-
-### Example:
-```javascript
-const table = new FTable('#PersonTable', { /*...*/ });
-const selectedRows = table.selectedRows();
-
-selectedRows.forEach(function(row) {
-    const record = row.ftableRecord; // or however the record data is stored
-    const personId = record.PersonId;
-    const name = record.Name;
-});
 ```
 
 ---

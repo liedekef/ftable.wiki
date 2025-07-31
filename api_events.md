@@ -31,14 +31,31 @@ const table = new FTable('#MyTableContainer', {
 });
 ```
 
-### Option 2: Event Listeners (if supported)
+### Option 2: Custom Event Listeners
 ```javascript
 const table = new FTable('#MyTableContainer', { /*...*/ });
 
 table.on('recordAdded', function(eventArgs) {
     // Handle record added event
 });
+``` 
+
+or, if you want it to run only once:
+```javascript
+const table = new FTable('#MyTableContainer', { /*...*/ });
+
+table.once('recordAdded', function(eventArgs) {
+    // Handle record added event
+});
 ```
+
+And to remove it (only with "on" of course):
+```javascript
+const table = new FTable('#MyTableContainer', { /*...*/ });
+
+table.off('recordAdded');
+```
+
 
 ---
 
@@ -49,7 +66,7 @@ This event is raised when an edit or create form dialog is closed.
 ### Parameters:
 - **eventArgs.form**: The form as a DOM element.
 - **eventArgs.formType**: Can be `'edit'` or `'create'`.
-- **eventArgs.row**: The edited row (if the form is an edit form).
+- **eventArgs.record**: The edited record (if the form is an edit form).
 
 ### Example:
 ```javascript
@@ -58,7 +75,7 @@ const table = new FTable('#MyTableContainer', {
     formClosed: function(eventArgs) {
         console.log('Form closed:', eventArgs.formType);
         if (eventArgs.formType === 'edit') {
-            console.log('Edited row:', eventArgs.row);
+            console.log('Edited row:', eventArgs.record);
         }
     }
 });
@@ -73,8 +90,7 @@ This event is raised when an edit or create form is created for a record.
 ### Parameters:
 - **eventArgs.form**: The form as a DOM element.
 - **eventArgs.formType**: Can be `'edit'` or `'create'`.
-- **eventArgs.record**: The edited record (if the form is an edit form).
-- **eventArgs.row**: The edited row (if the form is an edit form).
+- **eventArgs.record**: The edited record (if the form is an edit/cline form).
 
 ### Example:
 ```javascript
@@ -103,7 +119,6 @@ This event is raised when a user successfully creates and saves a new record.
 
 ### Parameters:
 - **eventArgs.record**: The added record.
-- **eventArgs.serverResponse**: The response JSON object returned from the server.
 
 ### Example:
 ```javascript
@@ -111,7 +126,6 @@ const table = new FTable('#MyTableContainer', {
     // ... other options
     recordAdded: function(eventArgs) {
         console.log('New record added:', eventArgs.record);
-        console.log('Server response:', eventArgs.serverResponse);
             
         // Show a custom notification
         alert('Record "' + eventArgs.record.Name + '" has been added successfully!');
@@ -127,8 +141,6 @@ This event is raised when a user successfully deletes a record.
 
 ### Parameters:
 - **eventArgs.record**: The deleted record.
-- **eventArgs.row**: The deleted table row.
-- **eventArgs.serverResponse**: The response JSON object returned from the server.
 
 ### Example:
 ```javascript
@@ -136,7 +148,6 @@ const table = new FTable('#MyTableContainer', {
     // ... other options
     recordDeleted: function(eventArgs) {
         console.log('Record deleted:', eventArgs.record);
-        console.log('Deleted row:', eventArgs.row);
             
         // Log the deletion
         console.log('Deleted record with ID:', eventArgs.record.PersonId);
@@ -180,7 +191,6 @@ This event is raised when a user successfully updates a record.
 ### Parameters:
 - **eventArgs.record**: The updated record.
 - **eventArgs.row**: The updated table row.
-- **eventArgs.serverResponse**: The response JSON object returned from the server.
 
 ### Example:
 ```javascript
@@ -209,7 +219,7 @@ This event is raised when the selected rows on the table change.
 - **eventArgs.selectedRows**: Array of currently selected row elements.
 
 ### Behavior:
-- Use the `selectedRows()` method to get the selected rows programmatically.
+- Uses the `getSelectedRows()` method to get the selected rows programmatically.
 
 ### Example:
 ```javascript
