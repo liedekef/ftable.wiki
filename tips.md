@@ -2,7 +2,8 @@
 
 ## Check if ftable is initialized
 ```js
-if ($('#MyTable').data('ftable')) {
+const myTable = document.getElementById('MyTableContainer');
+if (myTable && myTable.ftable) {
     console.log('fTable is initialized!');
 } else {
     console.log('fTable is NOT initialized.');
@@ -11,8 +12,8 @@ if ($('#MyTable').data('ftable')) {
 So, it is easy to call an instance and do things:
 
 ```js
-let jtInstance = $('#MyTable').data('ftable');
-jtInstance.editRecordByKey(42);
+const myTable = document.getElementById('MyTableContainer');
+myTable.ftable.editRecordByKey(42);
 ```
 
 ## Prevent row select on click

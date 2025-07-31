@@ -2,8 +2,6 @@ Document:
 
 field.priority === 'low' || field.mobileHidden === true;
 searchDebounceMs
-jqueryuiTheme verwijderen, ook de relevante thema's
-bekijk toolbaroptions
 FTable.waitForFieldReady
 table.on/off/once
 

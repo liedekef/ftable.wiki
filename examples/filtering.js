@@ -1,8 +1,8 @@
 <script type="text/javascript">
  
-    $(document).ready(function () {
- 
-        $('#StudentTableContainer').ftable({
+document.addEventListener('DOMContentLoaded', function() {
+
+        const table = new FTable('#StudentTableContainer', {
             title: 'Student List',
             paging: true,
             sorting: true,
@@ -79,17 +79,7 @@
             }
         });
  
-        //Re-load records when user click 'load records' button.
-        $('#LoadRecordsButton').click(function (e) {
-            e.preventDefault();
-            $('#StudentTableContainer').ftable('load', {
-                name: $('#name').val(),
-                cityId: $('#cityId').val()
-            });
-        });
- 
-        //Load all records when page is first shown
-        $('#LoadRecordsButton').click();
+        table.load();
     });
  
 </script>

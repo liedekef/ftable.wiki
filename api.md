@@ -167,20 +167,16 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 ---
 
 ### 5. [Events](api_events)
-- [closeRequested](api_events#closerequested)
 - [formClosed](api_events#formclosed)
 - [formCreated](api_events#formcreated)
-- [formSubmitting](api_events#formsubmitting)
-- [loadingRecords](api_events#loadingrecords)
 - [recordAdded](api_events#recordadded)
 - [recordDeleted](api_events#recorddeleted)
 - [recordsLoaded](api_events#recordsloaded)
 - [recordUpdated](api_events#recordupdated)
-- [rowInserted](api_events#rowinserted)
-- [rowsRemoved](api_events#rowsremoved)
-- [rowUpdated](api_events#rowupdated)
 - [selectionChanged](api_events#selectionchanged)
 
 ---
 
 ### 6. [Localization](api_localization)
+
+See the files in the localization subdir to know the format
