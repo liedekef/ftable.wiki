@@ -1,110 +1,47 @@
 <script type="text/javascript">
  
-    $(document).ready(function () {
- 
-        //Localization texts
-        var turkishMessages = {
-            serverCommunicationError: 'Sunucu ile iletişim kurulurken bir hata oluştu.',
-            loadingMessage: 'Kayıtlar yükleniyor...',
-            noDataAvailable: 'Hiç kayıt bulunmamaktadır!',
-            addNewRecord: '+ Yeni kayıt ekle',
-            editRecord: 'Kayıt düzenle',
-            areYouSure: 'Emin misiniz?',
-            deleteConfirmation: 'Bu kayıt silinecektir. Emin misiniz?',
-            save: 'Kaydet',
-            saving: 'Kaydediyor',
-            cancel: 'İptal',
-            deleteText: 'Sil',
-            deleting: 'Siliyor',
-            error: 'Hata',
-            close: 'Kapat',
-            cannotLoadOptionsFor: '{0} alanı için seçenekler yüklenemedi!',
-            pagingInfo: 'Toplam {2}, {0} ile {1} arası gösteriliyor',
-            canNotDeletedRecords: '{1} kayıttan {0} adedi silinemedi!',
-            deleteProggress: '{1} kayıttan {0} adedi silindi, devam ediliyor...'
-        };
- 
-        $('#StudentTableContainer').ftable({
-            messages: turkishMessages, //Lozalize
-            title: 'Öğrenci Listesi',
-            paging: true,
-            sorting: true,
-            defaultSorting: 'Name ASC',
-            actions: {
-                listAction: '/Demo/StudentList',
-                deleteAction: '/Demo/DeleteStudent',
-                updateAction: '/Demo/UpdateStudent',
-                createAction: '/Demo/CreateStudent'
-            },
-            fields: {
-                StudentId: {
-                    key: true,
-                    create: false,
-                    edit: false,
-                    list: false
-                },
-                Name: {
-                    title: 'İsim',
-                    width: '23%'
-                },
-                EmailAddress: {
-                    title: 'E-posta adresi',
-                    list: false
-                },
-                Password: {
-                    title: 'Şifre',
-                    type: 'password',
-                    list: false,
-                    inputClass: 'validate[required]'
-                },
-                Gender: {
-                    title: 'Cinsiyet',
-                    width: '13%',
-                    options: { 'M': 'Male', 'F': 'Female' }
-                },
-                CityId: {
-                    title: 'Şehir',
-                    width: '12%',
-                    options: '/Demo/GetCityOptions'
-                },
-                BirthDate: {
-                    title: 'Doğum',
-                    width: '15%',
-                    type: 'date',
-                    displayFormat: 'yy-mm-dd'
-                },
-                Education: {
-                    title: 'Eğitim',
-                    list: false,
-                    type: 'radiobutton',
-                    options: { '1': 'İlkokul', '2': 'Lise', '3': 'Üniversite' }
-                },
-                About: {
-                    title: 'Bu kişi hakkında',
-                    type: 'textarea',
-                    list: false
-                },
-                IsActive: {
-                    title: 'Durum',
-                    width: '12%',
-                    type: 'checkbox',
-                    values: { 'false': 'Aktif', 'true': 'Pasif' },
-                    defaultValue: 'true'
-                },
-                RecordDate: {
-                    title: 'Kayıt tarihi',
-                    width: '15%',
-                    type: 'date',
-                    displayFormat: 'yy-mm-dd',
-                    create: false,
-                    edit: false,
-                    sorting: false
-                }
-            }
-        });
- 
-        //Load student list from server
-        $('#StudentTableContainer').ftable('load');
-    });
-    
+// localization.js
+// Set Dutch translations
+FTable.setMessages({
+    serverCommunicationError: 'Fout bij communicatie met de server.',
+    loadingMessage: 'Laden...',
+    noDataAvailable: 'Geen gegevens beschikbaar!',
+    addNewRecord: '+ Toevoegen',
+    editRecord: 'Bewerken',
+    areYouSure: 'Weet u het zeker?',
+    deleteConfirmation: 'Deze gegevens worden verwijderd. Doorgaan?',
+    save: 'Opslaan',
+    saving: 'Bezig met opslaan',
+    cancel: 'Annuleren',
+    deleteText: 'Verwijderen',
+    deleting: 'Bezig met verwijderen',
+    error: 'Fout',
+    close: 'Sluiten',
+    cannotLoadOptionsFor: 'Kan opties niet laden voor veld {0}!',
+    pagingInfo: 'Rij {0} tot {1} van {2}',
+    canNotDeletedRecords: 'Kon {0} van {1} gegevens niet verwijderen!',
+    deleteProgress: '{0} van {1} gegevens verwijderd...',
+    pageSizeChangeLabel: 'Aantal rijen',
+    gotoPageLabel: 'Ga naar pagina',
+    sortingInfoPrefix: 'Sortering: ',
+    ascending: 'Oplopend',
+    descending: 'Aflopend',
+    sortingInfoNone: 'Geen sortering',
+    csvExport: 'CSV',
+    printTable: '🖨️ Print',
+    cloneRecord: 'Kloon'
+});
+
+// Initialize table (after translation)
+new FTable('#StudentTableContainer', {
+    title: 'Studentenlijst',
+    actions: {
+        listAction: '/api/students'
+    },
+    fields: {
+        StudentId: { key: true, list: false },
+        Name: { title: 'Naam' },
+        Email: { title: 'E-mail' }
+    }
+});    
 </script>

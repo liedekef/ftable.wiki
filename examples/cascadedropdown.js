@@ -1,123 +1,49 @@
 <script type="text/javascript">
  
-    $(document).ready(function () {
- 
-        $('#StudentTableContainer').ftable({
-            title: 'Student List',
-            paging: true,
-            pageSize: 10,
-            sorting: true,
-            defaultSorting: 'Name ASC',
-            actions: {
-                listAction: '/Demo/StudentList',
-                deleteAction: '/Demo/DeleteStudent',
-                updateAction: '/Demo/UpdateStudent',
-                createAction: '/Demo/CreateStudent'
-            },
-            fields: {
-                StudentId: {
-                    key: true,
-                    create: false,
-                    edit: false,
-                    list: false
-                },
-                Name: {
-                    title: 'Name',
-                    width: '30%'
-                },
-                EmailAddress: {
-                    title: 'Email address',
-                    list: false
-                },
-                Password: {
-                    title: 'User Password',
-                    type: 'password',
-                    list: false
-                },
-                Gender: {
-                    title: 'Gender',
-                    options: { 'M': 'Male', 'F': 'Female' },
-                    list: false
-                },
-                ContinentalId: {
-                    title: 'Continental',
-                    options: '/Demo/GetContinentalOptions',
-                    list: false
-                },
-                CountryId: {
-                    title: 'Country',
-                    dependsOn: 'ContinentalId', //Countries depends on continentals. Thus, fTable builds cascade dropdowns!
-                    options: function (data) {
-                        if (data.source == 'list') {
-                            //Return url of all countries for optimization. 
-                            //This method is called for each row on the table and fTable caches options based on this url.
-                            return '/Demo/GetCountryOptions?continentalId=0';
-                        }
- 
-                        //This code runs when user opens edit/create form or changes continental combobox on an edit/create form.
-                        //data.source == 'edit' || data.source == 'create'
-                        return '/Demo/GetCountryOptions?continentalId=' + data.dependedValues.ContinentalId;
-                    },
-                    list: false
-                },
-                CityId: {
-                    title: 'City',
-                    width: '30%',
-                    dependsOn: 'CountryId', //Cities depends on countries. Thus, fTable builds cascade dropdowns!
-                    options: function (data) {
-                        if (data.source == 'list') {
-                            //Return url of all cities for optimization. 
-                            //This method is called for each row on the table and fTable caches options based on this url.
-                            return '/Demo/GetCityOptions?countryId=0';
-                        }
- 
-                        //This code runs when user opens edit/create form or changes country combobox on an edit/create form.
-                        //data.source == 'edit' || data.source == 'create'
-                        return '/Demo/GetCityOptions?countryId=' + data.dependedValues.CountryId;
-                    }
-                },
-                BirthDate: {
-                    title: 'Birth date',
-                    type: 'date',
-                    displayFormat: 'yy-mm-dd',
-                    list: false
-                },
-                Education: {
-                    title: 'Education',
-                    list: false,
-                    type: 'radiobutton',
-                    options: [
-                        { Value: '1', DisplayText: 'Primary school' },
-                        { Value: '2', DisplayText: 'High school' },
-                        { Value: '3', DisplayText: 'University' }
-                    ]
-                },
-                About: {
-                    title: 'About this person',
-                    type: 'textarea',
-                    list: false
-                },
-                IsActive: {
-                    title: 'Status',
-                    width: '15%',
-                    type: 'checkbox',
-                    values: { 'false': 'Passive', 'true': 'Active' },
-                    defaultValue: 'true'
-                },
-                RecordDate: {
-                    title: 'Record date',
-                    width: '25%',
-                    type: 'date',
-                    displayFormat: 'yy-mm-dd',
-                    create: false,
-                    edit: false,
-                    sorting: false //This column is not sortable!
-                }
-            }
-        });
- 
-        //Load student list from server
-        $('#StudentTableContainer').ftable('load');
-    });
- 
+// cascaded-dropdown.js
+new FTable('#EmployeeTableContainer', {
+    title: 'Employee List',
+    actions: {
+        listAction: '/api/employees'
+    },
+    fields: {
+        EmployeeId: { key: true, list: false },
+        Name: { title: 'Name' },
+        CompanyId: {
+            title: 'Company',
+            options: '/api/companies',
+            dependsOn: null // Master field
+        },
+        DepartmentId: {
+            title: 'Department',
+            options: function(params) {
+                const companyId = params.dependedValues.CompanyId;
+                if (!companyId) return [];
+                return `/api/departments?company=${companyId}`;
+            },
+            dependsOn: 'CompanyId' // Depends on Company
+        },
+        RoleId: {
+            title: 'Role',
+            options: function(params) {
+                const departmentId = params.dependedValues.DepartmentId;
+                if (!departmentId) return [];
+                return `/api/roles?department=${departmentId}`;
+            },
+            dependsOn: 'DepartmentId' // Depends on Department
+        }
+    },
+
+    formCreated: async (data) => {
+        // Wait for RoleId to load after Department changes
+        await FTable.waitForFieldReady('RoleId', data.form);
+
+        // Now safe to read data attributes or pre-fill
+        const roleSelect = data.form.querySelector('[name="RoleId"]');
+        if (roleSelect && roleSelect.dataset.autoSelectFirst === 'true') {
+            roleSelect.selectedIndex = 1;
+            roleSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+}); 
 </script>

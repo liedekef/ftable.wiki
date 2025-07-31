@@ -6,7 +6,6 @@
 - [changeColumnVisibility](#changecolumnvisibility)
 - [deleteRecord](#deleterecord)
 - [deleteRows](#deleterows)
-- [deselectRows](#deselectrows)
 - [destroy](#destroy)
 - [editRecordByKey](#editrecordbykey)
 - [editRecordViaAjax](#editrecordviaajax)
@@ -147,25 +146,11 @@ Deletes the specified rows from the server and table. This method can be combine
 
 ### Syntax:
 ```javascript
-table.deleteRows(rows)
+table.deleteRows(rowskeys)
 ```
 
 ### Parameters:
-- **rows**: An array or NodeList of row elements to delete.
-
----
-
-## deselectRows
-
-Deselects the specified rows from the table.
-
-### Syntax:
-```javascript
-table.deselectRows(rows)
-```
-
-### Parameters:
-- **rows**: An array or NodeList of row elements to deselect.
+- **rowkeys**: An array of row keys to delete.
 
 ---
 

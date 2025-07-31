@@ -140,7 +140,6 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 - [changeColumnVisibility](api_methods#changecolumnvisibility)
 - [deleteRecord](api_methods#deleterecord)
 - [deleteRows](api_methods#deleterows)
-- [deselectRows](api_methods#deselectrows)
 - [destroy](api_methods#destroy)
 - [editRecordByKey](api_methods#editrecordbykey)
 - [editRecordViaAjax](api_methods#editrecordviaajax)
