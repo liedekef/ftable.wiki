@@ -1,19 +1,12 @@
 # FTable API Reference - General Options
 
-- [addRecordButton](#addrecordbutton)
 - [ajaxSettings](#ajaxsettings)
 - [animationsEnabled](#animationsenabled)
 - [columnResizable](#columnresizable)
 - [columnSelectable](#columnselectable)
-- [csvDelimiter](#csvdelimiter)
 - [csvExport](#csvexport)
-- [csvExportButton](#csvexportbutton)
-- [defaultDateFormat](#defaultdateformat)
-- [defaultDateLocale](#defaultdatelocale)
 - [defaultSorting](#defaultsorting)
 - [deleteConfirmation](#deleteconfirmation)
-- [dialogShowEffect](#dialogshoweffect)
-- [dialogHideEffect](#dialoghideeffect)
 - [formDialogWidth](#formdialogwidth)
 - [gotoPageArea](#gotopagearea)
 - [listQueryParams](#listqueryparams)
@@ -32,7 +25,6 @@
 - [printExtraStyles](#printextrastyles)
 - [printMode](#printmode)
 - [printTable](#printtable)
-- [printTableButton](#printtablebutton)
 - [roomForSortableIcon](#roomforsortableicon)
 - [saveUserPreferences](#saveuserpreferences)
 - [saveUserPreferencesMethod](#saveuserpreferencesmethod)
@@ -112,24 +104,6 @@ const table2 = new FTable('#Table2', {
 
 ## List of General Options
 
-### addRecordButton
-- **Type**: DOM Element or CSS Selector
-- **Default**: Auto-generated link
-- **Description**: A DOM element or CSS selector that can be used instead of the '+ add new record' link. Using this you can set any element on the page to open the 'add new record' dialog. If not provided, a button will be created on the toolbar.
-- **Dependency**: Does nothing and generates nothing on the toolbar if the action [createAction](api_actions#createaction) is not defined.
-
-**Example:**
-```javascript
-const table = new FTable('#MyTableContainer', {
-    addRecordButton: '#customAddButton', // Use existing button
-    // or
-    addRecordButton: document.getElementById('customAddButton'), // Direct DOM reference
-    // ... other options
-});
-```
-
----
-
 ### ajaxSettings
 - **Type**: Object
 - **Default**:
@@ -168,24 +142,10 @@ const table = new FTable('#MyTableContainer', {
 
 ---
 
-### csvDelimiter
-- **Type**: String
-- **Default**: `;`
-- **Description**: The delimiter used for CSV exports.
-
----
-
 ### csvExport
 - **Type**: Boolean
 - **Default**: `false`
-- **Description**: Indicates whether FTable should provide CSV export functionality. If the option `csvExportButton` is not provided, a button will be created on the toolbar. The text of that button can be changed by the localization string `csvExport`. The CSV delimiter can be changed by the option `csvDelimiter`.
-
----
-
-### csvExportButton
-- **Type**: DOM Element or CSS Selector
-- **Default**: None
-- **Description**: A DOM element or CSS selector that can be used instead of the automatically generated CSV export button on the toolbar. Using this you can set any element on the page to trigger the CSV export. If not provided, a button will be created on the toolbar if the option `csvExport` is set to true.
+- **Description**: Indicates whether FTable should provide CSV export functionality. If so, a button will be created on the toolbar. The text of that button can be changed by the localization string `csvExport`.
 
 ---
 
@@ -200,22 +160,6 @@ const table = new FTable('#MyTableContainer', {
 - **Type**: Boolean
 - **Default**: `true`
 - **Description**: Indicates whether FTable allows users to show/hide data columns by right-clicking the table header.
-
----
-
-### defaultDateFormat
-- **Type**: String
-- **Default**: `'yy-mm-dd'`
-- **Description**: Default format of a date field if a datepicker is detected (fdatepicker, flatpickr, jQueryUI datepicker) is present. See the format of the accordingly detected datepicker. If no datepicker is detected, this value is ignored, but see `defaultDateLocale`.
-
----
-
-### defaultDateLocale
-- **Type**: String
-- **Default**: None
-- **Description**: Default locale used to display values for a field of type 'date' in case no specific datepicker is used **or** to translate date strings in case of a detected datepicker. Example: `'nl-BE'` or `'en-US'`.
-  Default is empty, meaning your browser locale is used if no specific datepicker is used (the same format as the input datepicker then).
-  For datepickers (fdatepicker, flatpickr, jQueryUI datepicker): this is used to translate date strings, not formatting.
 
 ---
 
@@ -347,15 +291,8 @@ const table = new FTable('#MyTableContainer', {
 ### multiSorting
 - **Type**: Boolean
 - **Default**: `false`
-- **Description**: Indicates whether fTable allows users to sort by multiple columns. If this option is set to true, User can perform multiple sorting by holding CTRL key, see [multiSortingCtrlKey](#multisortingctrlkey).  
+- **Description**: Indicates whether fTable allows users to sort by multiple columns. If this option is set to true, User can perform multiple sorting by holding CTRL key.
 If user selects multiple column for sorting, fTable sends column names seperated by comma as like 'Name DESC,BirthDay ASC'. See [listAction](api_actions#listaction) for more information.
-
----
-
-### multiSortingCtrlKey
-- **Type**: Boolean
-- **Default**: `true`
-- **Description**: If true you need to hold down the Ctrl-key for multi-column sorting. If false, you need to select/deselect the columns for multisort by clicking on those.
 
 ---
 
@@ -423,21 +360,7 @@ $('#MyTableContainer').ftable('option', 'pageSize', 20);
 ### printTable
 - **Type**: Boolean
 - **Default**: `false`
-- **Description**: Indicates whether fTable should do provide print Table functionality. If the option printTableButton is not provided, a button will be created on the toolbar. The text of that button can be changed by the localisation string printTable.
-
----
-
-### printTableButton
-- **Type**: jQuery object
-- **Default**: none
-- **Description**: A jQuery object that can be used instead of the automatically generated print export button on the toolbar. Using this you can set any element on the page to trigger the print action. If not provided, a button will be created on the toolbar if the option printTable is set to true.
-
----
-
-### roomForSortableIcon
-- **Type**: Boolean
-- **Default**: `true`
-- **Description**: adds some room next to the column title, so the sortable icon has room to appear next to the text
+- **Description**: Indicates whether fTable should do provide print Table functionality. If so, a button will be created on the toolbar. The text of that button can be changed by the localisation string printTable.
 
 ---
 
@@ -491,13 +414,6 @@ Saving/restoring preferences are based on a hashed value that is generated using
 - **Type**: Boolean
 - **Default**: `false`
 - **Description**: Indicates whether fTable allows sorting.
-
----
-
-### sortingInfoReset
-- **Type**: Boolean
-- **Default**: `True`
-- **Description**: If true, a button will be shown next to the sorting info to reset the sorting to its default. Only works if sortingInfoSelector is set.
 
 ---
 

@@ -12,7 +12,6 @@
 - [input](#input)
 - [inputAttributes](#inputattributes)
 - [inputClass](#inputclass)
-- [inputEscapeHTML](#inputescapehtml)
 - [inputTitle](#inputtitle)
 - [key](#key)
 - [list](#list)
@@ -21,7 +20,6 @@
 - [listClassHeader](#listclassheader)
 - [listEscapeHTML](#listescapehtml)
 - [options](#options)
-- [optionsSorting](#optionssorting)
 - [searchable](#searchable)
 - [sorting](#sorting)
 - [title](#title)
@@ -53,23 +51,6 @@ FieldName: {
 - **Type**: Boolean
 - **Default**: `true`
 - **Description**: Indicates whether this field is shown in the "create record" form. Default is `false` for the [`key`](#key) field and `true` for other fields.
-
----
-
-### dateFormat
-- **Type**: String
-- **Default**: none
-- **Also supported**: `'displayFormat'` (original field option name)
-- **Description**: per-field override of the generic option `'defaultDateFormat'`. Format of a date field if a datepicker is detected (fdatepicker, flatpickr, jQueryUI datepicker) is present. See the format of the accordingly detected datepicker. If no datepicker is detected, this value is ignored, but see `'dateLocale`'
-
----
-
-## dateLocale
-- **Type**: String
-- **Default**: None,
-- **Description**: per-field override of the generic option `'defaultDateLocale'`. Defines the locale used to display values for a field of type 'date' in case no specific datepicker is used **or** to translate date strings in case of a detected datepicker (see below). Example: `'nl-BE'` or `'en-US'`.
-  Default is empty, meaning your browser locale is used (the same format as the input datepicker then).
-  For datepickers (fdatepicer, flatpickr, jQueryUI datepicker): this is used to translate date strings, not formatting.
 
 ---
 
@@ -239,14 +220,6 @@ MyTextField: {
 
 ---
 
-## inputEscapeHTML
-
-- **Type**: Boolean
-- **Default**: False
-- **Description**: if set to true, the value of the input field will be escaped before showing it. Only useful for edit-actions.
-
----
-
 ## inputTitle
 - **Type**: String
 - **Default**: None
@@ -410,17 +383,6 @@ All possible options:
 - `data.dependedValues`: Values of depended fields (if [`dependsOn`](#dependson) is used).
 - `data.clearCache()`: This method is used to clear the cache for the currently returning URL. So, you can ensure that your options will be re-downloaded.
 - `data.form`: This field is used to get a reference to the create/edit form (as DOM element). It's valid if data.source is 'create' or 'edit'.
-
----
-
-## optionsSorting
-- **Type**: String
-- **Default**: None
-- **Description**: Sorts options. Possible values:
-  - `'value'`: Sorts by value (ascending).
-  - `'value-desc'`: Sorts by value (descending).
-  - `'text'`: Sorts by display text (ascending).
-  - `'text-desc'`: Sorts by display text (descending).
 
 ---
 

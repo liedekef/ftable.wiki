@@ -1,6 +1,6 @@
 # FTable API Reference - Methods
 
-- [addRecord](#addrecord)
+- [addRecordToTable](#addrecordtotable)
 - [closeChildRow](#closechildrow)
 - [closeChildTable](#closechildtable)
 - [changeColumnVisibility](#changecolumnvisibility)
@@ -21,37 +21,29 @@
 - [recalcColumnWidths](#recalccolumnwidths)
 - [recalcColumnWidthsOnce](#recalccolumnwidthsonce)
 - [reload](#reload)
-- [resetSorting](#resetsorting)
-- [resetTable](#resettable)
 - [selectRows](#selectrows)
-- [showCreateForm](#showcreateform)
-- [updateRecord](#updaterecord)
+- [showAddRecordForm](#showaddrecordform)
+- [updateRecordInTable](#updaterecordintable)
 
 ---
 
-## addRecord
+## addRecordToTable
 
 This method is used to add a new record to the table programmatically.
 
 ### Syntax:
 ```javascript
-table.addRecord(options)
+table.addRecordToTable(record)
 ```
 
 ### Parameters:
 - **record**: The record object to add (required).
-- **clientOnly** (boolean, default: `false`): If `true`, the record is only added to the table, not to the server.
-- **animationsEnabled** (boolean, default: table's behavior): If `false`, no animation is shown.
-- **url** (string, default: `createAction` of the table): A custom URL for creating the record.
-- **success** (function): Callback when the record is successfully added.
-- **error** (function): Callback if an error occurs.
 
 ### Example:
 ```javascript
 const table = new FTable('#StudentTableContainer', { /*...*/ });
 
-table.addRecord({
-    record: {
+table.addRecordToTable({
         Name: 'My full Student name',
         EmailAddress: 'test123@example.com',
         Password: '123',
@@ -62,10 +54,32 @@ table.addRecord({
         About: 'Adding test record',
         IsActive: true,
         RecordDate: '2011-11-12'
-    }
 });
 ```
+If you want to update the backend server too, use performUpdate:
+```javascript
+async function addRecordWithServer(data) {
+    try {
+        const result = await table.performCreate(data);
+        if (result.Result === 'OK') {
+            const record = result.Record || data;
+            table.addRecord(record); // Add to UI
+            table.emit('recordAdded', { record, serverResponse: result });
+            return record;
+        } else {
+            table.showError(result.Message || 'Create failed');
+        }
+    } catch (error) {
+        table.showError(table.options.messages.serverCommunicationError);
+    }
+}
 
+// Usage example:
+addRecordWithServer({
+    name: 'John',
+    email: 'john@example.com'
+});
+```
 ---
 
 ## closeChildRow
@@ -500,28 +514,6 @@ table.reload(completeCallback)
 
 ---
 
-## resetSorting
-
-Resets the table sorting to its default defined settings.
-
-### Syntax:
-```javascript
-table.resetSorting()
-```
-
----
-
-## resetTable
-
-Resets the complete table to its default defined settings.
-
-### Syntax:
-```javascript
-table.resetTable()
-```
-
----
-
 ## selectRows
 
 Selects the specified rows.
@@ -536,40 +528,34 @@ table.selectRows(rows)
 
 ---
 
-## showCreateForm
+## showAddRecordForm
 
 Programmatically opens a "create new record" form dialog.
 
 ### Syntax:
 ```javascript
-table.showCreateForm()
+table.showAddRecordForm()
 ```
 
 ---
 
-## updateRecord
+## updateRecordInTable
 
 Updates an existing record on the table programmatically.
 
 ### Syntax:
 ```javascript
-table.updateRecord(options)
+table.updateRecordInTable(record)
 ```
 
 ### Parameters:
 - **record**: The record object to update (required).
-- **clientOnly** (boolean, default: `false`): If `true`, the record is only updated on the table, not on the server.
-- **animationsEnabled** (boolean, default: table's behavior): If `false`, no animation is shown.
-- **url** (string, default: `updateAction` of the table): A custom URL for updating the record.
-- **success** (function): Callback when the record is successfully updated.
-- **error** (function): Callback if an error occurs.
 
 ### Example:
 ```javascript
 const table = new FTable('#StudentTableContainer', { /*...*/ });
 
-table.updateRecord({
-    record: {
+table.updateRecordInTable({
         StudentId: 42,
         Name: 'My full Student name',
         EmailAddress: 'test123@example.com',
@@ -581,6 +567,32 @@ table.updateRecord({
         About: 'Updated this record',
         IsActive: true,
         RecordDate: '2012-01-05'
-    }
 });
 ```
+If you want to update the backend server too, use performUpdate:
+```javascript
+async function updateRecordWithServer(key, newData) {
+    try {
+        const result = await table.performUpdate(newData);
+        if (result.Result === 'OK') {
+            const row = table.getRowByKey(key);
+            if (row) {
+                table.updateRowData(row, result.Record || newData);
+                table.emit('recordUpdated', { record: result.Record || newData, row, serverResponse: result });
+            }
+        } else {
+            table.showError(result.Message || 'Update failed');
+        }
+    } catch (error) {
+        table.showError(table.options.messages.serverCommunicationError);
+    }
+}
+
+// Usage example:
+updateRecordWithServer(5, {
+    id: 5,
+    name: 'Jane',
+    email: 'jane@example.com'
+});
+```
+
