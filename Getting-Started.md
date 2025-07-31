@@ -39,10 +39,10 @@ After downloading, you will have a folder structure like:
 ### Demo DB and PHP Files
 The demo SQL for import into MySQL can be found [here](demos/db/ftabletestdb.sql)  
 The demo PHP files (update paths as needed):  
-[FTableSimple.php](demos/php/FTableSimple.php)  
-[FTableSimplePagedSorted.php](demos/php/FTableSimplePagedSorted.php)  
-[PersonActions.php](demos/php/PersonActions.php)  
-[PersonActionsPagedSorted.php](demos/php/PersonActionsPagedSorted.php)  
+[FTablePagedSortedExample html](demos/php/ftable_paged_sorted_example.html)  
+[FTableSimpleExample html](demos/php/ftable_simple_example.html)  
+[PersonActions php](demos/php/PersonActions.php)  
+[PersonActionsPagedSorted php](demos/php/PersonActionsPagedSorted.php)  
 
 ### Creating Header
 

@@ -1,4 +1,4 @@
-# fTable API Reference - Field Options
+# FTable API Reference - Field Options
 
 - [columnResizable](#columnresizable)
 - [create](#create)
@@ -84,7 +84,7 @@ FieldName: {
 ## dependsOn
 - **Type**: String or Array
 - **Default**: None
-- **Description**: Used to create **cascaded dropdowns**. If a combobox field depends on another combobox, fTable can automatically create cascaded dropdowns. The dependsOn can also be a text field (or anything that supports "val()" to get the value.
+- **Description**: Used to create **cascaded dropdowns**. If a combobox field depends on another combobox, FTable can automatically create cascaded dropdowns. The dependsOn can also be a text field (or anything that supports getting the value).
 
 Example:
 ```javascript
@@ -143,7 +143,7 @@ TestColumn: {
 ## explain
 - **Type**: String
 - **Default**: None
-- **Description**: Allows you to create an extra explanation for an input field (in the create/edit forms) jut below the input field.
+- **Description**: Allows you to create an extra explanation for an input field (in the create/edit forms) just below the input field.
 
 ---
 
@@ -168,47 +168,52 @@ Name: {
 
 - `data.formType`: Can be `'create'` or `'edit'`.
 - `data.form`: Reference to the parent form element.
-- `data.inputField`: The original input field (jQuery object).
+- `data.inputField`: The original input field (vanilla DOM element).
 - `data.record`: The editing record (for `'edit'` forms).
 - `data.value`: The current value of the field.
 
 The `data.inputField` can come in handy if you just want to prepend something to the input field but don't want to code the field itself again. As an example, here is a field called "files" that in the list (display) shows a list of uploaded files and in the create/edit shows this list before the files-input field:
-```jQuery
-    files: {
-                title: 'Files',
-                type: 'file',
-                inputAttributes: "multiple",
-                searchable: false,
-                sorting: false,
-                display: function (data) {
-                    if (data.record && data.record['files']) {
-                        return data.record['files'];
-                    }
-                },
-                input: function (data) {
-                    if (data.record && data.record['files']) {
-                        let val = data.record['files'];
-                        val += data.inputField.html();
-                        return val;
-                    } else {
-                        return data.inputField;
-                    }
-                }
-            }
-```
-Another example, more jQuery-like, that adds the input field original value above the input itself.
 
-```jQuery
-    description: {
-        title: 'Description',
-        type: 'textarea',
-        list: false,
-        input: function (data) {
-            return $("<div>")
-                .append($("<span>").html(data.record['description']))
-                .append(data.inputField);
+```javascript
+files: {
+    title: 'Files',
+    type: 'file',
+    inputAttributes: "multiple",
+    searchable: false,
+    sorting: false,
+    display: function (data) {
+        if (data.record && data.record['files']) {
+            return data.record['files'];
         }
     },
+    input: function (data) {
+        if (data.record && data.record['files']) {
+            let val = data.record['files'];
+            val += data.inputField.outerHTML;
+            return val;
+        } else {
+            return data.inputField;
+        }
+    }
+}
+```
+
+Another example that adds the input field original value above the input itself:
+
+```javascript
+description: {
+    title: 'Description',
+    type: 'textarea',
+    list: false,
+    input: function (data) {
+        const container = document.createElement('div');
+        const span = document.createElement('span');
+        span.innerHTML = data.record['description'];
+        container.appendChild(span);
+        container.appendChild(data.inputField);
+        return container.outerHTML;
+    }
+}
 ```
 
 ---
@@ -217,7 +222,7 @@ Another example, more jQuery-like, that adds the input field original value abov
 - **Type**: String
 - **Default**: None
 - **Description**: Adds html attributes to the input element for this field in create/edit forms.
-  fTable does form validation (as a regular form) before submit, so if you set this to e.g. "required", the required attribute will be set to the input field.
+  FTable does form validation (as a regular form) before submit, so if you set this to e.g. "required", the required attribute will be set to the input field.
 
 ```javascript
 MyTextField: {
@@ -239,7 +244,7 @@ MyTextField: {
 
 - **Type**: Boolean
 - **Default**: False
-- **Description**: if set to true, the value of the input field will be escaped before showing it. Only usefull for edit-actions.
+- **Description**: if set to true, the value of the input field will be escaped before showing it. Only useful for edit-actions.
 
 ---
 
@@ -256,7 +261,7 @@ MyTextField: {
 - **Description**: Indicates whether this field is the **primary key** of the record. Every record must have one key field.
 
 - If `key` is `true`, [`create`](#create) and [`edit`](#edit) default to `false`.
-- In the edit/create modals: if the key field is not editable, a hidden input is generated for it. If the key field is editable (by setting the **edit** option to true), the key's original value (the value before update) is posted to the server as **jtRecordKey**.
+- In the edit/create modals: if the key field is not editable, a hidden input is generated for it. If the key field is editable (by setting the **edit** option to true), the key's original value (the value before update) is posted to the server as **ftRecordKey**.
 
 ---
 
@@ -291,7 +296,7 @@ MyTextField: {
 ## listEscapeHTML
 - **Type**: Boolean
 - **Default**: False
-- **Description**: if set to true, the value of the field will be escaped before showing it in the table. Might be usefull for e.g. text and textarea fields.
+- **Description**: if set to true, the value of the field will be escaped before showing it in the table. Might be useful for e.g. text and textarea fields.
 
 ---
 
@@ -394,18 +399,18 @@ PhoneType: {
 }
 ```
 
-For optimization, fTable caches all option lists based on the URL and serves options from local cache if you use the exactly same URL. You can clear the cache if you call data.clearCache() method in your function.
+For optimization, FTable caches all option lists based on the URL and serves options from local cache if you use the exactly same URL. You can clear the cache if you call data.clearCache() method in your function.
 
-IMPORTANT: fTable also uses this function to show the related field in the table for each shown record. This is because your record contains Value of the field, not DisplayText and fTable needs to show display text (instead of value) in the table. So, when data.source=='list', returning different URLs causes more than one download to list records in the table. This may be a major performance problem. So, as shown the sample above, return URL of all options while listing (data.source=='list') and return filtered options in edit/create forms (if you need).
+IMPORTANT: FTable also uses this function to show the related field in the table for each shown record. This is because your record contains Value of the field, not DisplayText and FTable needs to show display text (instead of value) in the table. So, when data.source=='list', returning different URLs causes more than one download to list records in the table. This may be a major performance problem. So, as shown the sample above, return URL of all options while listing (data.source=='list') and return filtered options in edit/create forms (if you need).
 
-You may want to return the data from server with an AJAX request. In this situation, you should get the data from server synhronously since you should return the options from the function. See demo and jQuery async option.
+You may want to return the data from server with an AJAX request. In this situation, you should get the data from server synchronously since you should return the options from the function. See demo and fetch async option.
 
 All possible options:
 - `data.source`: Can be `'list'`, `'create'`, or `'edit'`.
 - `data.record`: The related record.
 - `data.dependedValues`: Values of depended fields (if [`dependsOn`](#dependson) is used).
 - `data.clearCache()`: This method is used to clear the cache for the currently returning URL. So, you can ensure that your options will be re-downloaded.
-- `data.form`: This field is used to get a reference to the create/edit form (as jQuery selection). It's valid if data.source is 'create' or 'edit'.
+- `data.form`: This field is used to get a reference to the create/edit form (as DOM element). It's valid if data.source is 'create' or 'edit'.
 
 ---
 
@@ -482,10 +487,9 @@ All possible options:
 mydatalist: {
     title: 'My Datalist input',
     type: 'datalist', 
-    options: ['Option 1', 'Option 2', 'Option 3"]
+    options: ['Option 1', 'Option 2', 'Option 3']
 }
 ```
-
 
 ---
 

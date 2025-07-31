@@ -56,7 +56,6 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 - [dialogShowEffect](api_general#dialogshoweffect)
 - [dialogHideEffect](api_general#dialoghideeffect)
 - [gotoPageArea](api_general#gotopagearea)
-- [jqueryuiTheme](api_general#jqueryuitheme)
 - [loadingAnimationDelay](api_general#loadinganimationdelay)
 - [logLevel](api_general#loglevel)
 - [messages](api_general#messages)
@@ -88,7 +87,6 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 - [toolbar](api_general#toolbar)
 - [toolbarreset](api_general#toolbarreset)
 - [toolbarsearch](api_general#toolbarsearch)
-- [unAuthorizedRequestRedirectUrl](api_general#unauthorizedrequestredirecturl)
 
 ---
 

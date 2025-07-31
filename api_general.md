@@ -1,4 +1,4 @@
-# fTable API Reference - General Options
+# FTable API Reference - General Options
 
 - [addRecordButton](#addrecordbutton)
 - [ajaxSettings](#ajaxsettings)
@@ -16,7 +16,6 @@
 - [dialogHideEffect](#dialoghideeffect)
 - [formDialogWidth](#formdialogwidth)
 - [gotoPageArea](#gotopagearea)
-- [jqueryuiTheme](#jqueryuitheme)
 - [listQueryParams](#listqueryparams)
 - [loadingAnimationDelay](#loadinganimationdelay)
 - [logLevel](#loglevel)
@@ -30,7 +29,7 @@
 - [pageSize](#pagesize)
 - [pageSizes](#pagesizes)
 - [pageSizeChangeArea](#pagesizechangearea)
-- [printExtraStyles](#printxxtrastyles)
+- [printExtraStyles](#printextrastyles)
 - [printMode](#printmode)
 - [printTable](#printtable)
 - [printTableButton](#printtablebutton)
@@ -49,52 +48,64 @@
 - [toolbar](#toolbar)
 - [toolbarreset](#toolbarreset)
 - [toolbarsearch](#toolbarsearch)
-- [unAuthorizedRequestRedirectUrl](#unauthorizedrequestredirecturl)
 
 ---
 
 ## How to Set General Options
 
-General options can be set either for an instance of fTable or for all fTable instances.
+General options are set when creating a new FTable instance. Unlike the jQuery version, there's no need to set global prototype options - each instance is configured independently.
 
-### Per Instance Options
-Set options in fTable initialization code. For example, to disable column resizing:
-
-```javascript
-<script type="text/javascript">
-    $(document).ready(function () {        	
-       $('#MyTableContainer').ftable({
-            columnResizable: false, // Disable column resizing
-            // Other options...
-        });		
-    });
-</script>
-```
-
-### Global Options
-To disable column resizing for all fTable instances:
+### Setting Options for a FTable Instance
+Set options in FTable initialization code. For example, to disable column resizing:
 
 ```javascript
-<script type="text/javascript" src="/Scripts/ftable/jquery.ftable.js">
-<script type="text/javascript">
-    $.fTable.prototype.options.columnResizable = false;
-</script>
-```
-
-### Extending Options
-To set multiple options:
-
-```javascript
-<script type="text/javascript" src="/Scripts/ftable/jquery.ftable.js">
-<script type="text/javascript">
-    $.extend(true, $.fTable.prototype.options, {
-        columnResizable: false,
-        animationsEnabled: false,
-        ajaxSettings: {
-            type: 'GET'
+document.addEventListener('DOMContentLoaded', function() {
+    const table = new FTable('#MyTableContainer', {
+        columnResizable: false, // Disable column resizing
+        animationsEnabled: true,
+        title: 'My Data Table',
+        // Other options...
+        actions: {
+            listAction: '/api/data'
+        },
+        fields: {
+            // Field definitions...
         }
     });
-</script>
+});
+```
+
+### Creating a Configuration Template
+If you want to reuse the same configuration across multiple tables, you can create a template:
+
+```javascript
+const defaultFTableConfig = {
+    columnResizable: false,
+    animationsEnabled: false,
+    csvExport: true,
+    printTable: true,
+    ajaxSettings: {
+        type: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    }
+};
+
+// Usage
+const table1 = new FTable('#Table1', {
+    ...defaultFTableConfig,
+    title: 'Users Table',
+    actions: { listAction: '/api/users' },
+    fields: { /* user fields */ }
+});
+
+const table2 = new FTable('#Table2', {
+    ...defaultFTableConfig,
+    title: 'Products Table',
+    actions: { listAction: '/api/products' },
+    fields: { /* product fields */ }
+});
 ```
 
 ---
@@ -102,10 +113,20 @@ To set multiple options:
 ## List of General Options
 
 ### addRecordButton
-- **Type**: jQuery object
+- **Type**: DOM Element or CSS Selector
 - **Default**: Auto-generated link
-- **Description**: A jQuery object that can be used instead of the '+ add new record' link. Using this you can set any element on the page to open the 'add new record' dialog. If not provided, a button will be created on the toolbar.
-- **Dependancy**: does nothing and generates nothing on the toolbar if the action [createAction](api_actions#createaction) is not defined.
+- **Description**: A DOM element or CSS selector that can be used instead of the '+ add new record' link. Using this you can set any element on the page to open the 'add new record' dialog. If not provided, a button will be created on the toolbar.
+- **Dependency**: Does nothing and generates nothing on the toolbar if the action [createAction](api_actions#createaction) is not defined.
+
+**Example:**
+```javascript
+const table = new FTable('#MyTableContainer', {
+    addRecordButton: '#customAddButton', // Use existing button
+    // or
+    addRecordButton: document.getElementById('customAddButton'), // Direct DOM reference
+    // ... other options
+});
+```
 
 ---
 
@@ -115,68 +136,86 @@ To set multiple options:
   ```javascript
   ajaxSettings: {
       type: 'POST',
-      dataType: 'json'
+      headers: {
+          'Content-Type': 'application/json'
+      }
   }
   ```
-- **Description**: Defines default options for all AJAX requests performed by fTable. See [jQuery's $.ajax](http://api.jquery.com/jQuery.ajax/) for all available options.
+- **Description**: Defines default options for all AJAX requests performed by FTable. Similar to fetch() options or XMLHttpRequest settings.
+
+**Example:**
+```javascript
+const table = new FTable('#MyTableContainer', {
+    ajaxSettings: {
+        type: 'POST',
+        headers: {
+            'Authorization': 'Bearer ' + authToken,
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'include' // Include cookies
+    },
+    // ... other options
+});
+```
 
 ---
 
 ### animationsEnabled
 - **Type**: Boolean
 - **Default**: `true`
-- **Description**: Indicates whether fTable shows animations when creating, updating, or deleting a row.
+- **Description**: Indicates whether FTable shows animations when creating, updating, or deleting a row.
 
 ---
 
 ### csvDelimiter
-- **Type**: string
+- **Type**: String
 - **Default**: `;`
-- **Description**: the delimiter used for CSV exports
+- **Description**: The delimiter used for CSV exports.
 
 ---
 
 ### csvExport
 - **Type**: Boolean
 - **Default**: `false`
-- **Description**: Indicates whether fTable should do provide CSV functionality. If the option csvExportButton is not provided, a button will be created on the toolbar. The text of that button can be changed by the localisation string csvExport. The CSV delimiter can be changed by the option csvDelimiter.
+- **Description**: Indicates whether FTable should provide CSV export functionality. If the option `csvExportButton` is not provided, a button will be created on the toolbar. The text of that button can be changed by the localization string `csvExport`. The CSV delimiter can be changed by the option `csvDelimiter`.
 
 ---
 
 ### csvExportButton
-- **Type**: jQuery object
-- **Default**: none
-- **Description**: A jQuery object that can be used instead of the automatically generated CSV export button on the toolbar. Using this you can set any element on the page to trigger the csv export. If not provided, a button will be created on the toolbar if the option csvExport is set to true.
+- **Type**: DOM Element or CSS Selector
+- **Default**: None
+- **Description**: A DOM element or CSS selector that can be used instead of the automatically generated CSV export button on the toolbar. Using this you can set any element on the page to trigger the CSV export. If not provided, a button will be created on the toolbar if the option `csvExport` is set to true.
 
 ---
 
 ### columnResizable
 - **Type**: Boolean
 - **Default**: `true`
-- **Description**: Indicates whether fTable allows users to resize data columns by dragging.
+- **Description**: Indicates whether FTable allows users to resize data columns by dragging.
 
 ---
 
 ### columnSelectable
 - **Type**: Boolean
 - **Default**: `true`
-- **Description**: Indicates whether fTable allows users to show/hide data columns by right-clicking the table header.
+- **Description**: Indicates whether FTable allows users to show/hide data columns by right-clicking the table header.
 
 ---
 
 ### defaultDateFormat
 - **Type**: String
 - **Default**: `'yy-mm-dd'`
-- **Description**: Default format of a date field if a datepicker is detected (fdatepicker, flatpickr, jQueryUI datepicker) is present. See the format of the accordingly detected datepicker. If no datepicker is detected, this value is ignored, but see `'defaultDateLocale`'
+- **Description**: Default format of a date field if a datepicker is detected (fdatepicker, flatpickr, jQueryUI datepicker) is present. See the format of the accordingly detected datepicker. If no datepicker is detected, this value is ignored, but see `defaultDateLocale`.
 
 ---
 
 ### defaultDateLocale
 - **Type**: String
-- **Default**: None, 
-- **Description**: Default locale used to display values for a field of type 'date' in case no specific datepicker is used **or** to translate date strings in case of a detected datepicker (see below). Example: `'nl-BE'` or `'en-US'`.
-  Default is empty, meaning your browser locale is used if no specific datepicker is used(the same format as the input datepicker then).
-  For datepickers (fdatepicer, flatpickr, jQueryUI datepicker): this is used to translate date strings, not formatting.
+- **Default**: None
+- **Description**: Default locale used to display values for a field of type 'date' in case no specific datepicker is used **or** to translate date strings in case of a detected datepicker. Example: `'nl-BE'` or `'en-US'`.
+  Default is empty, meaning your browser locale is used if no specific datepicker is used (the same format as the input datepicker then).
+  For datepickers (fdatepicker, flatpickr, jQueryUI datepicker): this is used to translate date strings, not formatting.
 
 ---
 
@@ -190,29 +229,46 @@ To set multiple options:
 ### deleteConfirmation
 - **Type**: Boolean or Function
 - **Default**: `true`
-- **Description**: Controls the delete confirmation process. If true, the confirmation text is taken from the localization option messages.deleteConfirmation (see [api_localization](api_localization.md)). If a function, it can customize the confirmation message and behavior.
+- **Description**: Controls the delete confirmation process. If true, the confirmation text is taken from the localization option messages.deleteConfirmation. If a function, it can customize the confirmation message and behavior.
 
-Function example:
+**Function example:**
 ```javascript
-deleteConfirmation: function(data) {
-    data.deleteConfirmMessage = 'Are you sure to delete person ' + data.record.Name + '?';
-}
+const table = new FTable('#MyTableContainer', {
+    deleteConfirmation: function(data) {
+        data.deleteConfirmMessage = 'Are you sure to delete person ' + data.record.Name + '?';
+        // You can also set data.cancel = true to prevent deletion
+        // Or data.deleteConfirm = false to skip confirmation dialog
+    },
+    // ... other options
+});
 ```
-If a function, the function argument ("data" in the example above) has some properties to control confirmation process:
 
-* row: A jQuery selection for deleting row element.
-* record: Actual deleting record. For example, you can get Name property of record as data.record.Name.
-* cancel: You can set data.cancel to true to cancel delete process (default value is false).
-* cancelMessage: If you cancelled delete process, you can show a message to user that explains cancellation reason. If you don't want to show any message, just don't set it.
-* deleteConfirm: A boolean value indicates whether to show a delete confirmation message or not (default value is true).
-* deleteConfirmMessage: If confirmation enabled, you can set a custom confirmation message.
+Function argument properties:
+- **row**: A DOM element for the deleting row.
+- **record**: Actual deleting record. For example, you can get Name property of record as data.record.Name.
+- **cancel**: You can set data.cancel to true to cancel delete process (default value is false).
+- **cancelMessage**: If you cancelled delete process, you can show a message to user that explains cancellation reason.
+- **deleteConfirm**: A boolean value indicates whether to show a delete confirmation message or not (default value is true).
+- **deleteConfirmMessage**: If confirmation enabled, you can set a custom confirmation message.
 
 ---
 
 ### formDialogWidth
-- **Type**: css-width
-- **Default**: ''
-- **Description**: a css-width that changesthe auto-width of the create/edit dialog to something else
+- **Type**: CSS Width String
+- **Default**: `''`
+- **Description**: A CSS width that changes the auto-width of the create/edit dialog to something else.
+
+**Example:**
+```javascript
+const table = new FTable('#MyTableContainer', {
+    formDialogWidth: '800px',
+    // or
+    formDialogWidth: '50%',
+    // or
+    formDialogWidth: '50vw',
+    // ... other options
+});
+```
 
 ---
 
@@ -226,40 +282,33 @@ If a function, the function argument ("data" in the example above) has some prop
 
 ---
 
-### jqueryuiTheme
-- **Type**: Boolean
-- **Default**: `false`
-- **Description**: If `true`, fTable uses jQueryUI's color schema and styles.  
-fTable has it's own themes those can be used easily. But, you may want to use color schema and styles of your jQueryUI as fTable's theme. So, this option can be used to declare fTable to use jQueryUI's colors and styles. To do it, set jqueryuiTheme: true in your fTable initialization code and include needed css files to your page as shown below:
-```
-<!-- jQueryUI's css file -->
-<link href=".../jqueryUi/themes/redmond/jquery-ui-1.10.1.custom.min.css")" rel="stylesheet" type="text/css" />
-<!-- fTable's jQueryUi css file -->
-<link href=".../ftable/themes/jqueryui/ftable_jqueryui.css")" rel="stylesheet" type="text/css" />
-```
-jQueryUI has a powerful theme system. You can create your own theme on [https://jqueryui.com/themeroller/](https://jqueryui.com/themeroller/).
-
----
 ### listQueryParams
-- **Type**: object
-- **Default**: empty
-- **Description**: a list of parameters to be used on every load-call, can be a function
-- **Examples**: 
+- **Type**: Object or Function
+- **Default**: Empty object
+- **Description**: A list of parameters to be used on every load call.
+
+**Examples:**
 ```javascript
-            listQueryParams: {
-                    'action': "my_action",
-                    'other_param': "other_value",
-            }
-```
-  Or, if you want data evaluated live:
-```javascript
-            listQueryParams: function () {
-                let params = {
-                    'action': "my_action",
-                    'search_person': $('#search_person').val(),
-                    'search_groups': $('#search_groups').val(),
-                }
-                return params;
+// Static parameters
+const table = new FTable('#MyTableContainer', {
+    listQueryParams: {
+        'action': "my_action",
+        'other_param': "other_value"
+    },
+    // ... other options
+});
+
+// Dynamic parameters (evaluated on each load)
+const table = new FTable('#MyTableContainer', {
+    listQueryParams: function() {
+        return {
+            'action': "my_action",
+            'search_person': document.getElementById('search_person').value,
+            'search_groups': document.getElementById('search_groups').value
+        };
+    },
+    // ... other options
+});
 ```
 
 ---
@@ -549,9 +598,3 @@ This passes the params 'q' and 'opt' to the listAction url. A simple example in 
     $stmt->execute([$params]);
 ```
 
----
-
-### unAuthorizedRequestRedirectUrl
-- **Type**: String
-- **Default**: None
-- **Description**: URL to redirect when an AJAX request returns `UnAuthorizedRequest = true` or HTTP status 401.
