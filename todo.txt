@@ -1,0 +1,25 @@
+Document:
+
+field.priority === 'low' || field.mobileHidden === true;
+searchDebounceMs
+jqueryuiTheme verwijderen, ook de relevante thema's
+bekijk toolbaroptions
+FTable.waitForFieldReady
+table.on/off/once
+
+deleteRows call ==> verwacht row keys, geen objecten
+Events voorbeeld: table.on('formCreated', (e) => { ... });
+Events:
+            //'closeRequested', NOT EMITTED
+            'formCreated', { form, formType, record }
+            // 'formSubmitting', NOT EMITTED
+            'formClosed', { form, formType, record }
+            //'loadingRecords', NOT EMITTED
+            'recordsLoaded', // { records, serverResponse }
+            // 'rowInserted', NOT EMITTED
+            // 'rowUpdated', NOT EMITTED
+            // 'rowsRemoved', NOT EMITTED
+            'recordAdded', // { record }
+            'recordUpdated', // { record }
+            'recordDeleted', // { record }
+            'selectionChanged' // { selectedRows }
