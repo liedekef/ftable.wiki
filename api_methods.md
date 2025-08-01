@@ -1,5 +1,11 @@
 # FTable API Reference - Methods
 
+Static methods:  
+- [FTable.waitForFieldReady](#ftable.waitforfieldready)
+- [FTableHttpClient.get](#ftablehttpclient.get)
+- [FTableHttpClient.post](#ftablehttpclient.post)
+
+Instance methods:  
 - [addRecordToTable](#addrecordtotable)
 - [closeChildRow](#closechildrow)
 - [closeChildTable](#closechildtable)
@@ -24,6 +30,50 @@
 - [selectRows](#selectrows)
 - [showAddRecordForm](#showaddrecordform)
 - [updateRecordInTable](#updaterecordintable)
+
+---
+
+## FTable.waitForFieldReady
+
+Waits for a field in a form to be ready, mostly used for dependant fields when they get their data from the server
+See the events section for examples
+
+### Syntax:
+```javascript
+FTable.waitForFieldReady('myfieldname', e.form);
+```
+
+---
+
+## FTableHttpClient.get
+
+do a ftable-get
+
+### Syntax:
+```javascript
+            const result = await FTableHttpClient.get('incidents.php', {
+                ids: idsjoined,
+                action: 'ajax_bulk_assets',
+                do_action,
+                change_location
+            });
+```
+
+---
+
+## FTableHttpClient.post
+
+do a ftable-post
+
+### Syntax:
+```javascript
+            const result = await FTableHttpClient.post('incidents.php', {
+                ids: idsjoined,
+                action: 'ajax_bulk_assets',
+                do_action,
+                change_location
+            });
+```
 
 ---
 

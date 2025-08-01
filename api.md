@@ -120,6 +120,12 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 ---
 
 ### 4. [Methods](api_methods)
+Static methods:
+- [FTable.waitForFieldReady](api_methods#ftable.waitforfieldready)
+- [FTableHttpClient.get](api_methods#ftablehttpclient.get)
+- [FTableHttpClient.post](api_methods#ftablehttpclient.post)
+
+Instance methods:
 - [addRecordToTable](api_methods#addrecordtotable)
 - [closeChildRow](api_methods#closechildrow)
 - [closeChildTable](api_methods#closechildtable)

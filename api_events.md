@@ -56,7 +56,45 @@ const table = new FTable('#MyTableContainer', { /*...*/ });
 table.off('recordAdded');
 ```
 
+FTable also provides a convenient function to wait for dependant fields to be ready. 2 examples, both used in formCreated:
 
+```javascript
+function _getQueryParams(qs) {
+    qs = qs.split('+').join(' ');
+    let params = {}, tokens, re = /[?&]?([^=]+)=([^&]*)/g;
+    while ((tokens = re.exec(qs))) {
+        params[decodeURIComponent(tokens[1])] = decodeURIComponent(tokens[2]);
+    }
+    return params;
+}
+const $_GET = _getQueryParams(document.location.search);
+
+    // New incident for specific asset
+    if ($_GET['new_inc_for_asset']) {
+        const asset_nummer = $_GET['new_inc_for_asset'];
+        table.once('formCreated', async (e) => {
+            await FTable.waitForFieldReady('asset_id', e.form);
+            const assetSelect = e.form.querySelector('[name="asset_id"]');
+            const optionElement = [...assetSelect.querySelectorAll('option')]
+                .find(opt => opt.textContent.trim() === asset_nummer.trim());
+            if (optionElement) {
+                assetSelect.value = optionElement.value;
+                assetSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+        table.showAddRecordForm();
+    }
+```
+
+```javascript
+            // When class_id changes, wait for user_id to reload
+            const classIdSelect = data.form.querySelector('select[name="class_id"]');
+            classIdSelect.addEventListener('change', async () => {
+                // user_id will now be repopulated → wait for it again
+                await FTable.waitForFieldReady('user_id', data.form);
+                updateWarrantyWarning();
+            });
+```
 ---
 
 ## formClosed
