@@ -7,28 +7,28 @@ Static methods:
 
 Instance methods:  
 - [addRecordToTable](#addrecordtotable)
-- [closeChildRow](#closechildrow)
 - [closeChildTable](#closechildtable)
-- [changeColumnVisibility](#changecolumnvisibility)
 - [deleteRecord](#deleterecord)
 - [deleteRows](#deleterows)
+- [deselectRow](#deselectrow)
 - [destroy](#destroy)
+- [editRecord](#editrecord)
 - [editRecordByKey](#editrecordbykey)
 - [editRecordViaAjax](#editrecordviaajax)
-- [getChildRow](#getchildrow)
 - [getRowByKey](#getrowbykey)
 - [getSelectedRows](#getselectedrows)
 - [getSortingInfo](#getsortinginfo)
-- [invertRowSelection](#invertrowselection)
-- [isChildRowOpen](#ischildrowopen)
+- [hideColumn](#hidecolumn)
 - [load](#load)
-- [openChildRow](#openchildrow)
 - [openChildTable](#openchildtable)
 - [recalcColumnWidths](#recalccolumnwidths)
 - [recalcColumnWidthsOnce](#recalccolumnwidthsonce)
 - [reload](#reload)
-- [selectRows](#selectrows)
+- [selectRow](#selectrow)
+- [setColumnVisibility](#setcolumnvisibility)
 - [showAddRecordForm](#showaddrecordform)
+- [showColumn](#showcolumn)
+- [toggleRowSelection](#togglerowselection)
 - [updateRecordInTable](#updaterecordintable)
 
 ---
@@ -132,47 +132,17 @@ addRecordWithServer({
 ```
 ---
 
-## closeChildRow
-
-Closes an open child row for a table row. Used internally by FTable to close child tables. See [openChildRow](#openchildrow).
-
-### Syntax:
-```javascript
-table.closeChildRow(row)
-```
-
-### Parameters:
-- **row**: The DOM row element.
-
----
-
 ## closeChildTable
 
 Closes an open child table for a table row.
 
 ### Syntax:
 ```javascript
-table.closeChildTable(row, closed)
+table.closeChildTable(row)
 ```
 
 ### Parameters:
 - **row**: The DOM row element.
-- **closed**: Callback function called when the child table is closed.
-
----
-
-## changeColumnVisibility
-
-Changes the visibility of a column.
-
-### Syntax:
-```javascript
-table.changeColumnVisibility(columnName, visibility)
-```
-
-### Parameters:
-- **columnName**: The name of the column.
-- **visibility**: Can be `'fixed'`, `'visible'`, or `'hidden'`.
 
 ---
 
@@ -218,6 +188,20 @@ table.deleteRows(rowskeys)
 
 ---
 
+## deselectRow
+
+Deselects the specified row.
+
+### Syntax:
+```javascript
+table.deselectRow(row)
+```
+
+### Parameters:
+- **row**: row element to deselect.
+
+---
+
 ## destroy
 
 Completely removes the table from its container.
@@ -225,6 +209,15 @@ Completely removes the table from its container.
 ### Syntax:
 ```javascript
 table.destroy()
+```
+
+---
+
+## editRecord
+
+Forces the edit dialog of a row to open.
+```javascript
+table.editRecord(row)
 ```
 
 ---
@@ -237,6 +230,7 @@ Forces the edit dialog of a record to open.
 ```javascript
 table.editRecordByKey(keyFieldValue)
 ```
+Is simply a combo of getRowByKey and editRecord
 
 ### Example:
 ```javascript
@@ -300,20 +294,6 @@ This example allows linking from other HTML pages to the page containing this JS
 
 ---
 
-## getChildRow
-
-Returns the child row for a table row. Used to add custom content to the child row.
-
-### Syntax:
-```javascript
-table.getChildRow(row)
-```
-
-### Parameters:
-- **row**: The DOM row element.
-
----
-
 ## getRowByKey
 
 Returns the DOM row element for a record via the key field's value of the record key.
@@ -359,31 +339,14 @@ const sortingInfo = table.getSortingInfo()
 
 ---
 
-## invertRowSelection
+## hideColumn
 
-Inverts the selection state of the specified row in the table.
-
-### Syntax:
-```javascript
-table.invertRowSelection(row)
-```
-
-### Parameters:
-- **row**: A DOM row element to invert.
-
----
-
-## isChildRowOpen
-
-Returns `true` if the child row is open for the specified row.
+Makes a column hidden. A shortcut version of table.setColumnVisibility
 
 ### Syntax:
 ```javascript
-table.isChildRowOpen(row)
+table.hideColumn(columnName)
 ```
-
-### Parameters:
-- **row**: A DOM row element to check.
 
 ---
 
@@ -408,20 +371,6 @@ table.load({ CityId: 2, Name: 'Halil' });
 ```
 
 If parameters are given via the load call and the same parameters exist in the `listQueryParams` option, the ones in the load call add/override params defined in the `listQueryParams` option.
-
----
-
-## openChildRow
-
-Opens a child row for a table row. Used to show custom content.
-
-### Syntax:
-```javascript
-table.openChildRow(row)
-```
-
-### Parameters:
-- **row**: A DOM row element for which to open a child row.
 
 ---
 
@@ -564,17 +513,32 @@ table.reload(completeCallback)
 
 ---
 
-## selectRows
+## selectRow
 
-Selects the specified rows.
+Selects the specified row.
 
 ### Syntax:
 ```javascript
-table.selectRows(rows)
+table.selectRow(row)
 ```
 
 ### Parameters:
-- **rows**: An array or NodeList of row elements to select.
+- **row**: row element to select.
+
+---
+
+## setColumnVisibility
+
+Changes the visibility of a column.
+
+### Syntax:
+```javascript
+table.setColumnVisibility(columnName, visibility)
+```
+
+### Parameters:
+- **columnName**: The name of the column.
+- **visibility**: Can be `'true'` or `'false'`.
 
 ---
 
@@ -586,6 +550,31 @@ Programmatically opens a "create new record" form dialog.
 ```javascript
 table.showAddRecordForm()
 ```
+
+---
+
+## showColumn
+
+Makes a column visible. A shortcut version of table.setColumnVisibility
+
+### Syntax:
+```javascript
+table.showColumn(columnName)
+```
+
+---
+
+## toggleRowSelection
+
+Inverts the selection state of the specified row in the table.
+
+### Syntax:
+```javascript
+table.toggleRowSelection(row)
+```
+
+### Parameters:
+- **row**: A DOM row element to invert.
 
 ---
 

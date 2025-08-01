@@ -1,6 +1,5 @@
 # FTable API Reference - General Options
 
-- [ajaxSettings](#ajaxsettings)
 - [animationsEnabled](#animationsenabled)
 - [columnResizable](#columnresizable)
 - [columnSelectable](#columnselectable)
@@ -31,7 +30,6 @@
 - [selecting](#selecting)
 - [selectingCheckboxes](#selectingcheckboxes)
 - [selectOnRowClick](#selectonrowclick)
-- [showCloseButton](#showclosebutton)
 - [sorting](#sorting)
 - [sortingInfoSelector](#sortinginfoselector)
 - [tableId](#tableid)
@@ -75,13 +73,7 @@ const defaultFTableConfig = {
     columnResizable: false,
     animationsEnabled: false,
     csvExport: true,
-    printTable: true,
-    ajaxSettings: {
-        type: 'GET',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
-        }
-    }
+    printTable: true
 };
 
 // Usage
@@ -103,37 +95,6 @@ const table2 = new FTable('#Table2', {
 ---
 
 ## List of General Options
-
-### ajaxSettings
-- **Type**: Object
-- **Default**:
-  ```javascript
-  ajaxSettings: {
-      type: 'POST',
-      headers: {
-          'Content-Type': 'application/json'
-      }
-  }
-  ```
-- **Description**: Defines default options for all AJAX requests performed by FTable. Similar to fetch() options or XMLHttpRequest settings.
-
-**Example:**
-```javascript
-const table = new FTable('#MyTableContainer', {
-    ajaxSettings: {
-        type: 'POST',
-        headers: {
-            'Authorization': 'Bearer ' + authToken,
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest'
-        },
-        credentials: 'include' // Include cookies
-    },
-    // ... other options
-});
-```
-
----
 
 ### animationsEnabled
 - **Type**: Boolean
@@ -400,13 +361,6 @@ Saving/restoring preferences are based on a hashed value that is generated using
 - **Default**: `true`
 - **Description**: Indicates whether users can select a row by clicking anywhere on it.
   If a row contains a clickable element (like a link, button, ..), clicking on that element also selects the row if this option is set. If you want to prevent the row select in this case, give the element the class "norowselectonclick".
-
----
-
-### showCloseButton
-- **Type**: Boolean
-- **Default**: `false`
-- **Description**: Indicates whether fTable shows a close button for the table.
 
 ---
 
