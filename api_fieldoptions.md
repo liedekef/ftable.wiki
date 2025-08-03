@@ -54,6 +54,21 @@ FieldName: {
 
 ---
 
+### dateFormat
+- **Type**: String
+- **Default**: none
+- **Also supported**: `'displayFormat'` (original field option name)
+- **Description**: per-field override of the generic option `'defaultDateFormat'`. Format of a date field if a datepicker is detected (fdatepicker currently). See the format of the accordingly detected datepicker. If no datepicker is detected, this value is ignored, but see `'dateLocale`'
+
+---
+
+## dateLocale
+- **Type**: String
+- **Default**: None,
+- **Description**: per-field override of the generic option `'defaultDateLocale'`. Defines the locale used to display values for a field of type 'date' in case no specific datepicker is used. Example: `'nl-BE'` or `'en-US'`.
+
+---
+
 ## defaultValue
 - **Type**: String
 - **Default**: None

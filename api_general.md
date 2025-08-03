@@ -4,6 +4,7 @@
 - [columnResizable](#columnresizable)
 - [columnSelectable](#columnselectable)
 - [csvExport](#csvexport)
+- [defaultDateFormat](#defaultdateformat)
 - [defaultSorting](#defaultsorting)
 - [deleteConfirmation](#deleteconfirmation)
 - [formDialogWidth](#formdialogwidth)
@@ -121,6 +122,22 @@ const table2 = new FTable('#Table2', {
 - **Type**: Boolean
 - **Default**: `true`
 - **Description**: Indicates whether FTable allows users to show/hide data columns by right-clicking the table header.
+
+---
+
+### defaultDateFormat
+
+- **Type**: String
+- **Default**: `'Y-m-d'`
+- **Description**: Default format of a date or datetime-local field if a datepicker is detected (fdatepicker currently) is present. See the format of the accordingly detected datepicker. If no datepicker is detected, this value is ignored, but see `'defaultDateLocale`'
+
+---
+
+### defaultDateLocale
+- **Type**: String
+- **Default**: None,
+- **Description**: Default locale used to display values for a field of type 'date' in case no specific datepicker is used. Example: `'nl-BE'` or `'en-US'`.
+  Default is empty, meaning your browser locale is used (the same format as the input datepicker then).
 
 ---
 
