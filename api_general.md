@@ -7,7 +7,7 @@
 - [defaultDateFormat](#defaultdateformat)
 - [defaultSorting](#defaultsorting)
 - [deleteConfirmation](#deleteconfirmation)
-- [formDialogWidth](#formdialogwidth)
+- [forcePost](#forcepost)
 - [gotoPageArea](#gotopagearea)
 - [listQueryParams](#listqueryparams)
 - [loadingAnimationDelay](#loadinganimationdelay)
@@ -175,22 +175,10 @@ Function argument properties:
 
 ---
 
-### formDialogWidth
-- **Type**: CSS Width String
-- **Default**: `''`
-- **Description**: A CSS width that changes the auto-width of the create/edit dialog to something else.
-
-**Example:**
-```javascript
-const table = new FTable('#MyTableContainer', {
-    formDialogWidth: '800px',
-    // or
-    formDialogWidth: '50%',
-    // or
-    formDialogWidth: '50vw',
-    // ... other options
-});
-```
+### forcePost
+- **Type**: Boolean
+- **Default**: `true`
+- **Description**: if true, all requests from fTable are made via POST, not GET. Set to false to have listActions done via GET
 
 ---
 

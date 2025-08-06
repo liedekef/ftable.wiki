@@ -48,6 +48,7 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 - [defaultDateFormat](api_general#defaultdateformat)
 - [defaultSorting](api_general#defaultsorting)
 - [deleteConfirmation](api_general#deleteconfirmation)
+- [forcePost](api_general#forcepost)
 - [gotoPageArea](api_general#gotopagearea)
 - [loadingAnimationDelay](api_general#loadinganimationdelay)
 - [logLevel](api_general#loglevel)
