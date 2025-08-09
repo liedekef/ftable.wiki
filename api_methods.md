@@ -320,7 +320,8 @@ const table = new FTable('#PersonTable', { /*...*/ });
 const selectedRows = table.getSelectedRows();
 
 selectedRows.forEach(function(row) {
-    const record = row.ftableRecord; // or however the record data is stored
+    const recordKey = row.recordKey; // contains the row key id
+    const record = row.recordData; // contains all columns
     const personId = record.PersonId;
     const name = record.Name;
 });
