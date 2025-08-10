@@ -502,15 +502,12 @@ if (target == "tab-mailings") {
 
 ## reload
 
-Reloads records from the server using the last `postData`.
+FTable holds a cache for 10 seconds. If you do external actions and need to reload data, this function first clears the cache and then performs a load.
 
 ### Syntax:
 ```javascript
-table.reload(completeCallback)
+table.reload()
 ```
-
-### Parameters:
-- **completeCallback**: Optional callback function called when reloading is complete.
 
 ---
 
