@@ -124,6 +124,7 @@ TestColumn: {
 ```
 
 - `data.record`: Contains the record of the row.
+- `data.value`: Contains the value of this column of the row, just a handy shortcut for data.record.colname
 - Use this for calculated columns, child tables, etc.
 
 ---
