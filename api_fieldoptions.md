@@ -448,8 +448,7 @@ All possible options:
   - `'radiobutton'`: Shows a radio button list.
   - `'checkbox'`: Shows a checkbox. If a field is checkbox, you can define additional field options:
     - `'values'`: Values for checked/unchecked states. Example: { '0' : 'Passive', '1' : 'Active' }. First value is for unchecked state, second value is for checked state.
-    - `'formText'`: By default, a checkbox's text changes when user changes the state of the checkbox. If you want to fix the text, you can set the formText option for this field (string).
-    - `'setOnTextClick'`: By default, when the user clicks the checkbox's text, the state of the checkbox changes. If you do not want that, you can set setOnTextClick to false.
+    - `'label'`: By default, a checkbox's text changes when user changes the state of the checkbox. If you want to fix the text, you can set the label option for this field (string).
   - `'hidden'`: Hides the field in the table. You may want to use the option `defaultValue` with hidden types, so the given default value is automatically set as value for the hidden field when the form is created.
   - `'range','week','datetime-local',...`: any valid html5 input-type
   - `'datalist'`: this also needs the `'options'` for its values
