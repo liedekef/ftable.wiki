@@ -21,6 +21,7 @@
 - [listEscapeHTML](#listescapehtml)
 - [options](#options)
 - [searchable](#searchable)
+- [searchType](#searchtype)
 - [sorting](#sorting)
 - [title](#title)
 - [tooltip](#tooltip)
@@ -413,6 +414,13 @@ All possible options:
 - **Type**: Boolean
 - **Default**: `True`
 - **Description**: Indicates whether this column shows a search form in the toolbar if `'toolbarsearch'` is set.
+
+---
+
+## searchType
+- **Type**: Boolean
+- **Default**: empty (value of "type" is taken)
+- **Description**: the search type of a column is taken from the field type by default, but this allows to change that (so you can search via text on a select-field for example)
 
 ---
 

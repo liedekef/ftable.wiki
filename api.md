@@ -102,6 +102,7 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 - [options](api_fieldoptions#options)
 - [placeholder](api_fieldoptions#placeholder)
 - [searchable](api_fieldoptions#searchable)
+- [searchType](api_fieldoptions#searchtype)
 - [sorting](api_fieldoptions#sorting)
 - [title](api_fieldoptions#title)
 - [type](api_fieldoptions#type)
