@@ -20,7 +20,10 @@
 - [listClassHeader](#listclassheader)
 - [listEscapeHTML](#listescapehtml)
 - [options](#options)
+- [placeholder](#placeholder)
 - [searchable](#searchable)
+- [searchAttributes](#searchattributes)
+- [searchPlaceholder](#searchplaceholder)
 - [searchType](#searchtype)
 - [sorting](#sorting)
 - [title](#title)
@@ -414,6 +417,20 @@ All possible options:
 - **Type**: Boolean
 - **Default**: `True`
 - **Description**: Indicates whether this column shows a search form in the toolbar if `'toolbarsearch'` is set.
+
+---
+
+## searchAttributes
+- **Type**: text
+- **Default**: none
+- **Description**: like [inputAttributes](#inputattributes) , but only for the searchbar select-field. If not specified, inputAttributes will be used if present
+
+---
+
+## searchPlaceholder
+- **Type**: text
+- **Default**: None
+- **Description**: Allows an extra placeholder in the searchbar input field. If not specified, the placeholder value will be taken, and if that's empty the text "Search..."
 
 ---
 
