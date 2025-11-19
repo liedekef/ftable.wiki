@@ -1,7 +1,0 @@
-Document:
-
-field.priority === 'low' || field.mobileHidden === true;
-FTable.waitForFieldReady
-table.on/off/once
-
-Events example: table.on('formCreated', (e) => { ... });
