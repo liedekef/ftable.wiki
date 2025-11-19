@@ -1,10 +1,7 @@
 Document:
 
 field.priority === 'low' || field.mobileHidden === true;
-searchDebounceMs
 FTable.waitForFieldReady
 table.on/off/once
-listCache: 30000, // or listCache: 30000 (duration in ms)
-
 
 Events example: table.on('formCreated', (e) => { ... });

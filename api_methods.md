@@ -21,6 +21,7 @@ Instance methods:
 - [hideColumn](#hidecolumn)
 - [load](#load)
 - [openChildTable](#openchildtable)
+- [performDelete](#performdelete)
 - [recalcColumnWidths](#recalccolumnwidths)
 - [recalcColumnWidthsOnce](#recalccolumnwidthsonce)
 - [reload](#reload)
@@ -460,6 +461,93 @@ const table = new FTable('#PersonTable', {
         }
     }
 });
+```
+
+---
+
+## performDelete
+
+When you want to override the default Delete action flow, you can call this method to perform the actual delete.
+
+### Example:
+```javascript
+    // Override the delete button click handler after the table is initialized
+    table.on('recordsLoaded', function() {
+        // Find all delete buttons within the table
+        const deleteButtons = table.elements.table.querySelectorAll('.ftable-delete-command-button');
+
+        deleteButtons.forEach(button => {
+            // Remove any existing click handlers (FTable's default)
+            const newButton = button.cloneNode(true);
+            button.parentNode.replaceChild(newButton, button);
+
+            // Add your custom click handler
+            newButton.addEventListener('click', async function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // Get the row and record data
+                const row = this.closest('.ftable-data-row');
+                const record = row.recordData;
+
+                // Create your custom modal content
+                const modalContent = document.createElement('div');
+                modalContent.innerHTML = `
+                <p>Are you sure you want to remove ${record.XXX}?</p>
+                <label for="additional-info">Extra info asked:</label>
+                <textarea id="additional-info" name="additional_info" rows="4" style="width: 100%; margin-top: 10px;"></textarea>
+            `;
+
+                // Create and show the custom modal using FtableModal
+                const customDeleteModal = new FtableModal({
+                    title: 'Bevestiging Verwijderen',
+                    content: modalContent,
+                    buttons: [
+                        {
+                            text: 'Cancel',
+                            className: 'ftable-dialog-cancelbutton',
+                            onClick: () => customDeleteModal.close()
+                        },
+                        {
+                            text: 'Remove',
+                            className: 'ftable-dialog-deletebutton',
+                            onClick: async () => {
+                                const additionalInfo = document.getElementById('additional-info').value;
+
+                                // Prepare the data to send to the server
+                                // The key field (e.g., 'id') is required for deletion
+                                const deleteData = {
+                                    [table.keyField]: record[table.keyField], // Essential for deletion
+                                    additional_info: additionalInfo, // Your extra field
+                                    // You can add more fields here if needed
+                                };
+                                customDeleteModal.close();
+
+                                try {
+                                    // Manually call the delete action with your custom data
+                                    const result = await table.performDelete(deleteData);
+                                    if (result.Result === 'OK') {
+                                        // Reload the table or remove the row manually
+                                        table.reload();
+                                        if (result.Message)
+                                            table.showInfo(result.Message);
+                                    } else {
+                                        if (result.Message)
+                                            table.showError(result.Message);
+                                    }
+                                } catch (error) {
+                                    table.showError('Server communication error.');
+                                    console.error('Delete failed:', error);
+                                }
+                            }
+                        }
+                    ]
+                });
+
+                customDeleteModal.create().show();
+            });
+        });
+    });
 ```
 
 ---

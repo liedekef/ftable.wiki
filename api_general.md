@@ -9,6 +9,7 @@
 - [deleteConfirmation](#deleteconfirmation)
 - [forcePost](#forcepost)
 - [gotoPageArea](#gotopagearea)
+- [listCache](api_general#listcache)
 - [listQueryParams](#listqueryparams)
 - [loadingAnimationDelay](#loadinganimationdelay)
 - [logLevel](#loglevel)
@@ -28,6 +29,7 @@
 - [roomForSortableIcon](#roomforsortableicon)
 - [saveUserPreferences](#saveuserpreferences)
 - [saveUserPreferencesMethod](#saveuserpreferencesmethod)
+- [searchDebounceMs](#searchdebouncems)
 - [selecting](#selecting)
 - [selectingCheckboxes](#selectingcheckboxes)
 - [selectOnRowClick](#selectonrowclick)
@@ -192,6 +194,13 @@ Function argument properties:
 
 ---
 
+### listCache
+- **Type**: Integer
+- **Default**: `30000`
+- **Description**: the amount of time (in ms) the table caches list queries (also applicable on search results)
+
+---
+
 ### listQueryParams
 - **Type**: Object or Function
 - **Default**: Empty object
@@ -327,6 +336,13 @@ $('#MyTableContainer').ftable('option', 'pageSize', 20);
 - **Type**: Boolean
 - **Default**: `false`
 - **Description**: Indicates whether fTable should do provide print Table functionality. If so, a button will be created on the toolbar. The text of that button can be changed by the localisation string printTable.
+
+---
+
+### searchDebounceMs
+- **Type**: Integer
+- **Default**: `300`
+- **Description**: The debounce time for searhing when using the toolbarsearch option. This adds a delay before executing the search, thus avoiding many server side queries.
 
 ---
 
