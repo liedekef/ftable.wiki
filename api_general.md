@@ -1,6 +1,7 @@
 # FTable API Reference - General Options
 
 - [animationsEnabled](#animationsenabled)
+- [closeOnOverlayClick](#closeOnoverlayclick)
 - [columnResizable](#columnresizable)
 - [columnSelectable](#columnselectable)
 - [csvExport](#csvexport)
@@ -106,10 +107,10 @@ const table2 = new FTable('#Table2', {
 
 ---
 
-### csvExport
+### closeOnOverlayClick
 - **Type**: Boolean
-- **Default**: `false`
-- **Description**: Indicates whether FTable should provide CSV export functionality. If so, a button will be created on the toolbar. The text of that button can be changed by the localization string `csvExport`.
+- **Default**: `true`
+- **Description**: when a popup is shown, it can be closed by clicking 'outside' it (on the overlay). Setting this option to false prevents that, meaning you then have to click the close-sign or the cancel-button if you want to close a popup.
 
 ---
 
@@ -124,6 +125,13 @@ const table2 = new FTable('#Table2', {
 - **Type**: Boolean
 - **Default**: `true`
 - **Description**: Indicates whether FTable allows users to show/hide data columns by right-clicking the table header.
+
+---
+
+### csvExport
+- **Type**: Boolean
+- **Default**: `false`
+- **Description**: Indicates whether FTable should provide CSV export functionality. If so, a button will be created on the toolbar. The text of that button can be changed by the localization string `csvExport`.
 
 ---
 

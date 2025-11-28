@@ -42,6 +42,7 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 
 ### 1. [General Options](api_general)
 - [animationsEnabled](api_general#animationsenabled)
+- [closeOnOverlayClick](api_general#closeOnoverlayclick)
 - [columnResizable](api_general#columnresizable)
 - [columnSelectable](api_general#columnselectable)
 - [csvExport](api_general#csvexport)
