@@ -23,6 +23,7 @@
 - [placeholder](#placeholder)
 - [searchable](#searchable)
 - [searchAttributes](#searchattributes)
+- [searchDateFormat](#searchdateformat)
 - [searchPlaceholder](#searchplaceholder)
 - [searchType](#searchtype)
 - [sorting](#sorting)
@@ -424,6 +425,13 @@ All possible options:
 - **Type**: text
 - **Default**: none
 - **Description**: like [inputAttributes](#inputattributes) , but only for the searchbar select-field. If not specified, inputAttributes will be used if present
+
+---
+
+## searchDateFormat
+- **Type**: text
+- **Default**: none
+- **Description**: like [dateFormat](#dateformat) , but only for the searchbar date-field. If not specified, dateFormat will be used if present
 
 ---
 
