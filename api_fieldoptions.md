@@ -130,7 +130,9 @@ TestColumn: {
 
 - `data.record`: Contains the record of the row.
 - `data.value`: Contains the value of this column of the row, just a handy shortcut for data.record.colname
-- Use this for calculated columns, child tables, etc.
+- `data.displayValue`: Contains the display value of this column of the row if no function was defined, very handy if you just want to change colors or so
+
+Use this for calculated columns, child tables, etc.
 
 ---
 
