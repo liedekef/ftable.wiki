@@ -597,6 +597,8 @@ FTable holds a cache for 10 seconds. If you do external actions and need to relo
 table.reload()
 ```
 
+The reload function takes an optional parameter to indicate that you want to keep the state of the selected rows. By default this is false, passing "true" will keep the state.
+
 ---
 
 ## selectRow
