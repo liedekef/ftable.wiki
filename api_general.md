@@ -454,8 +454,11 @@ icon, text and click are optional. But you must define 'icon' and/or 'text', oth
 
 You can also use some additional options for each toolbar item:  
 
-cssClass: Used to add custom css classes to toolbar item.  
-tooltip: Used to set a tool tip for this item. fTable sets HTML 'title' attribute.
+buttonClass: used to add custom css classes to the toolbar item.  
+buttonId: used to set a custom ID on the toolbar item.
+buttonTextClass: used to add custom css classes to the text of the toolbar item button.  
+buttonTextId: used to set a custom ID on the text of the toolbar item button.
+tooltip: used to set a tool tip for this item. fTable sets HTML 'title' attribute.
 
 The items added via the toolbar option are added before any items added by fTable itself. 
 
