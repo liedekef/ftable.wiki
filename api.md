@@ -103,6 +103,7 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 - [listClassEntry](api_fieldoptions#listclassentry)
 - [listClassHeader](api_fieldoptions#listclassheader)
 - [listEscapeHTML](api_fieldoptions#listescapehtml)
+- [livesearch](api_fieldoptions#livesearch)
 - [options](api_fieldoptions#options)
 - [placeholder](api_fieldoptions#placeholder)
 - [searchable](api_fieldoptions#searchable)

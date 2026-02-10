@@ -19,6 +19,7 @@
 - [listClassEntry](#listclassentry)
 - [listClassHeader](#listclassheader)
 - [listEscapeHTML](#listescapehtml)
+- [livesearch](#livesearch)
 - [options](#options)
 - [placeholder](#placeholder)
 - [searchable](#searchable)
@@ -295,6 +296,13 @@ MyTextField: {
 
 ---
 
+## livesearch
+- **Type**: Boolean
+- **Default**: False
+- **Description**: if set to true, for the select-type with inputAttributes or searchAttributes mentioning 'multiple', this allows a live search inside the dropdown
+
+---
+
 ## options
 - **Type**: Object, Array, URL, or Function
 - **Default**: None
@@ -324,6 +332,19 @@ or, if the values and displayed texts are identical:
 PhoneType: {
     title: 'Phone type',
     options: ['1','2','3','4']
+}
+```
+
+### Option groups
+Option groups are supported by adding the "Group" property
+```javascript
+PhoneType: {
+    title: 'Phone type',
+    options: [
+       { Value: '1', DisplayText: 'Cat A', Group: 'Animals' },
+       { Value: '2', DisplayText: 'Cat B', Group: 'Animals' },
+       { Value: '3', DisplayText: 'Item X', Group: 'Things' },
+    ]
 }
 ```
 
