@@ -499,4 +499,58 @@ This passes the params 'q' and 'opt' to the listAction url. A simple example in 
     ....
     $stmt->execute([$params]);
 ```
+A more complete example (with multi-select compatibility, so recommended to use this function):
+```php
+function normalizeSearchToolbarFields($q, $opt) {
+    $normalized_q = [];
+    $normalized_opt = [];
+    $grouped_data = [];
 
+    foreach ($opt as $i => $field) {
+        if (!isset($q[$i]) || $q[$i] === '') {
+            continue;
+        }
+
+        if (substr($field, -2) === '[]') {
+            $base_field = substr($field, 0, -2);
+            if (!isset($grouped_data[$base_field])) {
+                $grouped_data[$base_field] = [];
+            }
+            $grouped_data[$base_field][] = $q[$i];
+        } else {
+            $normalized_q[] = $q[$i];
+            $normalized_opt[] = $field;
+        }
+    }
+
+    foreach ($grouped_data as $field => $values) {
+        $normalized_q[] = $values;
+        $normalized_opt[] = $field . '[]';
+    }
+
+    return [$normalized_q, $normalized_opt];
+}
+
+list($q, $opt) = normalizeSearchToolbarFields($_REQUEST['q'] ?? [], $_REQUEST['opt'] ?? []);
+$where = '';
+$params = [];
+$where_array = [];
+foreach ($opt as $i => $field) {
+    if ($field == 'class_id[]' ) {
+        $or_arr = [];
+        $class_ids = $q[$i];
+        foreach ($class_ids as $class_id) {
+            if ($class_id == -1) {
+                $or_arr[] = "(u.class_id IS NULL OR u.class_id='')";
+            } else {
+                $or_arr[] = "u.class_id = ?";
+                $params[] = $class_id;
+            }
+        }
+        $where_array[]= "(" . implode(' OR ', $or_arr) . ")";
+        continue;
+    }
+    $where_array[] = "`" . str_replace("`", "``", $field) . "` LIKE ?";
+    $params[] = '%' . addcslashes($q[$i], '%\\') . '%';
+}
+```
