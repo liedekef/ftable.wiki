@@ -155,6 +155,8 @@ Instance methods:
 - [setColumnVisibility](api_methods#setcolumnvisibility)
 - [showAddRecordForm](api_methods#showaddrecordform)
 - [showColumn](api_methods#showcolumn)
+- [showError](api_methods#showerror)
+- [showInfo](api_methods#showinfo)
 - [toggleRowSelection](api_methods#togglerowselection)
 - [updateRecordInTable](api_methods#updaterecordintable)
 

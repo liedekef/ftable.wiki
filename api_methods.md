@@ -29,6 +29,8 @@ Instance methods:
 - [setColumnVisibility](#setcolumnvisibility)
 - [showAddRecordForm](#showaddrecordform)
 - [showColumn](#showcolumn)
+- [showError](#showerror)
+- [showInfo](#showinfo)
 - [toggleRowSelection](#togglerowselection)
 - [updateRecordInTable](#updaterecordintable)
 
@@ -648,6 +650,28 @@ Makes a column visible. A shortcut version of table.setColumnVisibility
 ### Syntax:
 ```javascript
 table.showColumn(columnName)
+```
+
+---
+
+## showError
+
+Shows the table error modal with custom content (html allowed)
+
+### Syntax:
+```javascript
+table.showInfo(customtext)
+```
+
+---
+
+## showInfo
+
+Shows the table info modal with custom content (html allowed)
+
+### Syntax:
+```javascript
+table.showInfo(customtext)
 ```
 
 ---
