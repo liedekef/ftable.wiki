@@ -84,6 +84,7 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 ---
 
 ### 2. [Field Options](api_fieldoptions)
+- [action](api_fieldoptions#action)
 - [columnResizable](api_fieldoptions#columnresizable)
 - [create](api_fieldoptions#create)
 - [edit](api_fieldoptions#edit)

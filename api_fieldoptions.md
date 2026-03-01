@@ -1,5 +1,6 @@
 # FTable API Reference - Field Options
 
+- [action](#action)
 - [columnResizable](#columnresizable)
 - [create](#create)
 - [edit](#edit)
@@ -43,6 +44,14 @@ FieldName: {
     // Field options
 }
 ```
+
+---
+
+## action
+- **Type**: string
+- **Default**: None
+- **Valid options**: `select`,`update`,`clone`,`delete`
+- **Description**: by default - when specifying updateAction, cloneAction, deleteAction or the row-select checkboxes - FTable creates custom columns to accomodate room for these: checkboxes at the beginning of a row, update/clone/deleteAction become columns at the end. Specifying the action will cause the column to appear where you want it, allowing free positioning of the actions. See also [Actions](api_actions)
 
 ---
 
