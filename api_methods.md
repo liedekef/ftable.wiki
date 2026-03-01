@@ -355,26 +355,30 @@ table.hideColumn(columnName)
 ---
 
 ## load
-
 Loads records from the server.
 
 ### Syntax:
 ```javascript
-table.load(postData, completeCallback)
+table.load(postData, options)
 ```
 
 ### Parameters:
 - **postData**: Optional data to send to the server.
-- **completeCallback**: Optional callback function called when loading is complete.
+- **options**: Optional configuration object for the load call.
+  - **fromPage1** *(boolean)*: If `true`, resets to page 1 before loading. Useful when changing filter criteria that may reduce the total number of pages.
 
 ### Example:
 ```javascript
 const table = new FTable('#PersonTable', { /*...*/ });
-
 table.load({ CityId: 2, Name: 'Halil' });
+
+// Reset to page 1 when applying new filters
+table.load({ CityId: 5 }, { fromPage1: true });
 ```
 
 If parameters are given via the load call and the same parameters exist in the `listQueryParams` option, the ones in the load call add/override params defined in the `listQueryParams` option.
+
+> **Note:** The `load` call emits a `recordsLoaded` event on completion. Use `table.on('recordsLoaded', callback)` to execute a callback function after loading.
 
 ---
 
