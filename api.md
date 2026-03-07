@@ -158,6 +158,7 @@ Instance methods:
 - [showColumn](api_methods#showcolumn)
 - [showError](api_methods#showerror)
 - [showInfo](api_methods#showinfo)
+- [showWarning](api_methods#showwarning)
 - [toggleRowSelection](api_methods#togglerowselection)
 - [updateRecordInTable](api_methods#updaterecordintable)
 

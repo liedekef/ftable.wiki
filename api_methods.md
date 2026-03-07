@@ -31,6 +31,7 @@ Instance methods:
 - [showColumn](#showcolumn)
 - [showError](#showerror)
 - [showInfo](#showinfo)
+- [showWarning](#showwarning)
 - [toggleRowSelection](#togglerowselection)
 - [updateRecordInTable](#updaterecordintable)
 
@@ -676,6 +677,17 @@ Shows the table info modal with custom content (html allowed)
 ### Syntax:
 ```javascript
 table.showInfo(customtext)
+```
+
+---
+
+## showWarning
+
+Shows the table warning modal with custom content (html allowed)
+
+### Syntax:
+```javascript
+table.showWarning(customtext)
 ```
 
 ---
