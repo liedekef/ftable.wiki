@@ -35,9 +35,10 @@
 - [selectingCheckboxes](#selectingcheckboxes)
 - [selectOnRowClick](#selectonrowclick)
 - [sorting](#sorting)
+- [sortingResetButton](#sortingresetbutton)
 - [sortingInfoSelector](#sortinginfoselector)
 - [tableId](#tableid)
-- [tableReset](#tablereset)
+- [tableResetButton](#tableresetbutton)
 - [title](#title)
 - [toolbar](#toolbar)
 - [toolbarreset](#toolbarreset)
@@ -400,6 +401,13 @@ Saving/restoring preferences are based on a hashed value that is generated using
 
 ---
 
+### sortingResetButton
+- **Type**: Boolean
+- **Default**: `false`
+- **Description**: Indicates whether to show a sorting reset button if the sorting is not the standard defined sorting
+
+---
+
 ### sortingInfoSelector
 - **Type**: String
 - **Default**: `''`
@@ -414,10 +422,10 @@ Saving/restoring preferences are based on a hashed value that is generated using
 
 ---
 
-### tableReset
+### tableResetButton
 - **Type**: Boolean
 - **Default**: `false`
-- **Description**: If true, a button will be shown next to the sorting info to reset the complete table to its default settings. Only works if sortingInfoSelector is set.
+- **Description**: If true, a button will be shown next to the paging info to reset the complete table to its default settings concering column visibility, column width and page sizing.
 
 ---
 
