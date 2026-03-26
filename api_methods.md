@@ -597,7 +597,7 @@ if (target == "tab-mailings") {
 
 ## reload
 
-FTable holds a cache for 10 seconds. If you do external actions and need to reload data, this function first clears the cache and then performs a load.
+FTable holds a cache for 30 seconds by default (see the listCache option). If you do external actions and need to reload data, this function first clears the cache and then performs a load.
 
 ### Syntax:
 ```javascript
