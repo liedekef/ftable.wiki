@@ -345,6 +345,19 @@ PhoneType: {
 }
 ```
 
+### Disabled and selected
+You can provide the disabled and selected attributes (like for regular select options) too:
+```javascript
+PhoneType: {
+    title: 'Phone type',
+    options: [
+        { Value: '1', DisplayText: 'Home phone', selected: true },
+        { Value: '2', DisplayText: 'Office phone', disabled: true },
+        { Value: '3', DisplayText: 'Cell phone' }
+    ]
+}
+```
+
 ### Option groups
 Option groups are supported by adding the "Group" property
 ```javascript
@@ -413,6 +426,7 @@ A php example to create this:
 ```
 
 ### Defining a Function
+The function either returns an option list (array) or an url where options can be fetched: 
 ```javascript
 PhoneType: {
     title: 'Phone type',
