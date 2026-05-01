@@ -706,34 +706,27 @@ table.toggleRowSelection(row)
 
 ---
 
-## updateRecordInTable
+## updateRowData
 
 Updates an existing record on the table programmatically.
 
 ### Syntax:
 ```javascript
-table.updateRecordInTable(record)
+table.updateRowData(curRecord, newRecord)
 ```
 
 ### Parameters:
-- **record**: The record object to update (required).
+- **curRecord**: The record object to update (required).
+- **newRecord**: The object containing modified keys (only the modifications are needed)
 
-### Example:
+### Example to update some data in a row with selectable id 42:
 ```javascript
 const table = new FTable('#StudentTableContainer', { /*...*/ });
 
-table.updateRecordInTable({
-        StudentId: 42,
-        Name: 'My full Student name',
-        EmailAddress: 'test123@example.com',
-        Password: '123456',
+table.updateRowData(table.getRowByKey( 42 ),{
         Gender: 'M',
-        CityId: 4,
         BirthDate: '2001-11-18',
-        Education: '3',
         About: 'Updated this record',
-        IsActive: true,
-        RecordDate: '2012-01-05'
 });
 ```
 If you want to update the backend server too, use performUpdate:
