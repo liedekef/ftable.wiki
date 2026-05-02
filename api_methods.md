@@ -33,7 +33,7 @@ Instance methods:
 - [showInfo](#showinfo)
 - [showWarning](#showwarning)
 - [toggleRowSelection](#togglerowselection)
-- [updateRecordInTable](#updaterecordintable)
+- [updateRowData](#updaterowdata)
 
 ---
 
