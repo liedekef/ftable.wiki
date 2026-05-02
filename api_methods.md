@@ -719,6 +719,8 @@ table.updateRowData(curRecord, newRecord)
 - **curRecord**: The record object to update (required).
 - **newRecord**: The object containing modified keys (only the modifications are needed)
 
+**Remark**: this does not call or emit any event handlers, so if you want extra actions after calling this, you'll need to do it in your own functions.
+
 ### Example to update some data in a row with selectable id 42:
 ```javascript
 const table = new FTable('#StudentTableContainer', { /*...*/ });
