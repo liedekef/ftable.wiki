@@ -34,6 +34,7 @@ Instance methods:
 - [showWarning](#showwarning)
 - [toggleRowSelection](#togglerowselection)
 - [updateRowData](#updaterowdata)
+- [updateFullRowData](#updatefullrowdata)
 
 ---
 
@@ -717,7 +718,7 @@ table.updateRowData(curRecord, newRecord)
 
 ### Parameters:
 - **curRecord**: The record object to update (required).
-- **newRecord**: The object containing modified keys (only the modifications are needed)
+- **newRecord**: The object containing modified keys. Only the modifications are needed and used to update the relevant column in the table.
 
 **Remark**: this does not call or emit any event handlers, so if you want extra actions after calling this, you'll need to do it in your own functions.
 
@@ -758,3 +759,8 @@ updateRecordWithServer(5, {
 });
 ```
 
+---
+
+## updateFullRowData
+
+Does the same as updateRowData but rerenders the complete row, not just the changed fields.
