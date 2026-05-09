@@ -7,6 +7,7 @@ Static methods:
 
 Instance methods:  
 - [addRecordToTable](#addrecordtotable)
+- [bulkDelete](#bulkdelete)
 - [closeChildTable](#closechildtable)
 - [deleteRecord](#deleterecord)
 - [deleteRows](#deleterows)
@@ -135,6 +136,17 @@ addRecordWithServer({
     email: 'john@example.com'
 });
 ```
+---
+
+## bulkDelete
+
+Deletes the selected rows from the server and table (combination of deleteRows and getSelectedRows).
+
+### Syntax:
+```javascript
+table.bulkDelete()
+```
+
 ---
 
 ## closeChildTable

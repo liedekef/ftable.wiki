@@ -139,6 +139,7 @@ Static methods:
 
 Instance methods:
 - [addRecordToTable](api_methods#addrecordtotable)
+- [bulkDelete](api_methods#bulkdelete)
 - [closeChildTable](api_methods#closechildtable)
 - [deleteRecord](api_methods#deleterecord)
 - [deleteRows](api_methods#deleterows)
