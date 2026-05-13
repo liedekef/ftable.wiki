@@ -4,6 +4,7 @@
 - [closeOnOverlayClick](#closeOnoverlayclick)
 - [columnResizable](#columnresizable)
 - [columnSelectable](#columnselectable)
+- [columnSelectButton](#columnselectbutton)
 - [csvExport](#csvexport)
 - [defaultDateFormat](#defaultdateformat)
 - [defaultSorting](#defaultsorting)
@@ -126,6 +127,13 @@ const table2 = new FTable('#Table2', {
 - **Type**: Boolean
 - **Default**: `true`
 - **Description**: Indicates whether FTable allows users to show/hide data columns by right-clicking the table header.
+
+---
+
+### columnSelectButton
+- **Type**: Boolean
+- **Default**: `false`
+- **Description**: If set to true, a small button will show next to the table title to allows users to show/hide data columns
 
 ---
 
