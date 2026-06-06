@@ -20,6 +20,7 @@
 - [multiSorting](#multisorting)
 - [multiSortingCtrlKey](#multisortingctrlkey)
 - [openChildAsAccordion](#openchildasaccordion)
+- [orderResetButton](#orderresetbutton)
 - [paging](#paging)
 - [pageList](#pagelist)
 - [pageSize](#pagesize)
@@ -28,7 +29,7 @@
 - [printExtraStyles](#printextrastyles)
 - [printMode](#printmode)
 - [printTable](#printtable)
-- [roomForSortableIcon](#roomforsortableicon)
+- [reorder](#reorder)
 - [saveUserPreferences](#saveuserpreferences)
 - [saveUserPreferencesMethod](#saveuserpreferencesmethod)
 - [searchDebounceMs](#searchdebouncems)
@@ -295,6 +296,13 @@ If user selects multiple column for sorting, fTable sends column names seperated
 
 ---
 
+### orderResetButton
+- **Type**: Boolean
+- **Default**: `false`
+- **Description**: Indicates whether to show a order reset button if the column order is not the standard defined order
+
+---
+
 ### paging
 - **Type**: Boolean
 - **Default**: `false`
@@ -353,6 +361,13 @@ $('#MyTableContainer').ftable('option', 'pageSize', 20);
 - **Type**: Boolean
 - **Default**: `false`
 - **Description**: Indicates whether fTable should do provide print Table functionality. If so, a button will be created on the toolbar. The text of that button can be changed by the localisation string printTable.
+
+---
+
+### reorder
+- **Type**: Boolean
+- **Default**: `false`
+- **Description**: Indicates whether fTable allows users to reorder columns via drag and drop.
 
 ---
 
