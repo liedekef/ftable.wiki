@@ -189,7 +189,7 @@ Function argument properties:
 - **row**: A DOM element for the deleting row.
 - **record**: Actual deleting record. For example, you can get Name property of record as data.record.Name.
 - **cancel**: You can set data.cancel to true to cancel delete process (default value is false).
-- **cancelMessage**: If you cancelled delete process, you can show a message to user that explains cancellation reason.
+- **cancelMessage**: If you cancel the delete process, you can show a message to the user that explains the cancellation reason.
 - **deleteConfirm**: A boolean value indicates whether to show a delete confirmation message or not (default value is true).
 - **deleteConfirmMessage**: If confirmation enabled, you can set a custom confirmation message.
 
@@ -198,7 +198,7 @@ Function argument properties:
 ### forcePost
 - **Type**: Boolean
 - **Default**: `true`
-- **Description**: if true, all requests from fTable are made via POST, not GET. Set to false to have listActions done via GET
+- **Description**: if true (the default), all requests from fTable are made via POST, not GET. Set to false to have listActions done via GET
 
 ---
 
@@ -298,7 +298,7 @@ If user selects multiple column for sorting, fTable sends column names seperated
 
 ### orderResetButton
 - **Type**: Boolean
-- **Default**: `false`
+- **Default**: `true`
 - **Description**: Indicates whether to show a order reset button if the column order is not the standard defined order
 
 ---
