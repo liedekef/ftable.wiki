@@ -2,6 +2,8 @@
 
 ## Events
 
+- [bulkActionComplete](#bulkactioncomplete)
+- [bulkActionError](#bulkactionerror)
 - [formClosed](#formclosed)
 - [formCreated](#formcreated)
 - [recordAdded](#recordadded)
@@ -95,6 +97,52 @@ const $_GET = _getQueryParams(document.location.search);
                 updateWarrantyWarning();
             });
 ```
+---
+
+## bulkActionComplete
+
+This event is raised after a bulk action has been successfully processed: the table has been reloaded and the "Apply" button has been restored.
+
+### Parameters:
+- **eventArgs.data**: The parsed response of the bulk action request (e.g. `{ Result: 'OK', Message: '...' }`).
+- **eventArgs.doAction**: The action value that was executed.
+- **eventArgs.ids**: Array of the processed record keys.
+- **eventArgs.selectedRows**: Array of the selected row elements.
+- **eventArgs.table**: The FTable instance.
+
+### Example:
+```javascript
+const table = new FTable('#MyTableContainer', {
+    // ... other options
+    bulkActionComplete: function(eventArgs) {
+        const msg = document.getElementById('message');
+        if (msg) msg.innerHTML = eventArgs.data.Message;
+    }
+});
+```
+
+---
+
+## bulkActionError
+
+This event is raised when a bulk action request fails (e.g. a server or network error). The "Apply" button is restored before this event is emitted.
+
+### Parameters:
+- **eventArgs.error**: The error object/exception.
+- **eventArgs.doAction**: The action value that was attempted.
+- **eventArgs.ids**: Array of the selected record keys.
+- **eventArgs.selectedRows**: Array of the selected row elements.
+
+### Example:
+```javascript
+const table = new FTable('#MyTableContainer', {
+    // ... other options
+    bulkActionError: function(eventArgs) {
+        console.error('Bulk action failed:', eventArgs.error);
+    }
+});
+```
+
 ---
 
 ## formClosed

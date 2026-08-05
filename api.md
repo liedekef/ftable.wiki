@@ -42,6 +42,7 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 
 ### 1. [General Options](api_general)
 - [animationsEnabled](api_general#animationsenabled)
+- [bulkActions](api_general#bulkactions)
 - [closeOnOverlayClick](api_general#closeOnoverlayclick)
 - [columnResizable](api_general#columnresizable)
 - [columnSelectable](api_general#columnselectable)
@@ -174,6 +175,8 @@ Instance methods:
 ---
 
 ### 5. [Events](api_events)
+- [bulkActionComplete](api_events#bulkactioncomplete)
+- [bulkActionError](api_events#bulkactionerror)
 - [formClosed](api_events#formclosed)
 - [formCreated](api_events#formcreated)
 - [recordAdded](api_events#recordadded)

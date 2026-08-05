@@ -1,6 +1,7 @@
 # FTable API Reference - General Options
 
 - [animationsEnabled](#animationsenabled)
+- [bulkActions](#bulkactions)
 - [closeOnOverlayClick](#closeOnoverlayclick)
 - [columnResizable](#columnresizable)
 - [columnSelectable](#columnselectable)
@@ -107,6 +108,74 @@ const table2 = new FTable('#Table2', {
 - **Type**: Boolean
 - **Default**: `true`
 - **Description**: Indicates whether FTable shows animations when creating, updating, or deleting a row.
+
+---
+
+### bulkActions
+- **Type**: Object
+- **Default**: None
+- **Description**: Wires up an existing "bulk actions" `<select>` + button that are rendered by the page (e.g. server-side, so translations stay where they belong) to the common flow: requires a selection and a chosen action, optionally confirms, disables the button while the request runs, posts the selected record keys, then reloads the table.
+
+**Sub-options:**
+
+| Option | Type | Default | Description |
+| ------ | ---- | ------- | ----------- |
+| `select` | CSS selector string or Element | None | The bulk-actions `<select>` element, already in the DOM. |
+| `button` | CSS selector string or Element | None | The "Apply"-button element, already in the DOM. |
+| `idField` | String | `'ids'` | Form field name under which the comma-joined selected record keys get posted. |
+| `action` | URL string or function | None | String URL (posted via `FTableHttpClient.post`) or a function `(data, ctx) => Promise`. |
+| `confirmActions` | Array or function | None | Actions that need confirmation before running. An array of action values, or a function `(doAction) => Boolean`. |
+| `confirmTitle` | String | `messages.areYouSure` | Title of the confirmation dialog. |
+| `confirmMessage` | String | `messages.deleteConfirmation` | Message of the confirmation dialog. |
+| `extraData` | Object or function | `{}` | Extra fields merged into the posted data (e.g. a nonce or a static action name). If a function, it receives `ctx` and must return the extra fields object. |
+| `visibleWhen` | Object | None | Controls show/hide of page elements based on the selected action. Keys are **CSS selectors**, values are arrays of **action values** for which the element matching the selector should be visible. The element is hidden for every other action (and when no action is selected). |
+| `handlers` | Object | None | Per-action full override. Keys are action values, values are functions `(ctx) => ...` that bypass the AJAX flow entirely (e.g. to navigate away or trigger a download). |
+
+`ctx` passed to `extraData`/`handlers` is `{ doAction, ids, selectedRows, table }`, where:
+- **doAction**: The currently selected action value.
+- **ids**: Array of selected record keys.
+- **selectedRows**: Array of selected row elements.
+- **table**: The FTable instance.
+
+**Example:**
+```javascript
+const table = new FTable('#MyTableContainer', {
+    // ... other options
+    bulkActions: {
+        select: '#eme_admin_action',
+        button: '#LocationsActionsButton',
+        idField: 'location_id',
+        action: '/api/bulk',
+        confirmActions: ['trashLocations', 'deleteLocations'],
+        confirmTitle: 'Delete?',
+        confirmMessage: 'Are you sure you want to delete the selected records?',
+        extraData: (ctx) => ({
+            nonce: '1234567890',
+            send_mail: document.getElementById('send_mail').value
+        }),
+        visibleWhen: {
+            '#span_transferto':    ['trashLocations', 'deleteLocations'],
+            '#span_sendmails':     ['trashLocations'],
+            '#span_pdftemplate':   ['pdf']
+        },
+        handlers: {
+            sendMails: ({ ids }) => {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/admin/sendmails';
+                // ... submit the ids through a real form
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    }
+});
+```
+
+**Flow:**
+1. When the selected action changes (or on init), the selectors listed in `visibleWhen` are shown/hidden according to the selected action.
+2. On "Apply", `runBulkAction()` validates that rows are selected and an action is chosen, runs the confirmation for `confirmActions`, disables the button, and posts the ids (under `idField`) plus `do_action` and `extraData` to `action`.
+3. After a successful request the table reloads, the button is restored, and the `bulkActionComplete` event is emitted. On failure the `bulkActionError` event is emitted. If a matching `handlers` entry exists for the selected action, step 2/3 are skipped entirely and the handler runs instead.
 
 ---
 
