@@ -124,9 +124,9 @@ const table2 = new FTable('#Table2', {
 | `button` | CSS selector string or Element | None | The "Apply"-button element, already in the DOM. |
 | `idField` | String | `'ids'` | Form field name under which the comma-joined selected record keys get posted. |
 | `action` | URL string or function | None | String URL (posted via `FTableHttpClient.post`) or a function `(data, ctx) => Promise`. |
-| `confirmActions` | Array or function | None | Actions that need confirmation before running. An array of action values, or a function `(doAction) => Boolean`. |
-| `confirmTitle` | String | `messages.areYouSure` | Title of the confirmation dialog. |
-| `confirmMessage` | String | `messages.deleteConfirmation` | Message of the confirmation dialog. |
+| `confirmActions` | Array or function | None | Actions that need confirmation before running. See [confirmActions](#confirmactions) below for all supported forms. |
+| `confirmTitle` | String or function | `messages.areYouSure` | Fallback title of the confirmation dialog. |
+| `confirmMessage` | String or function | `messages.deleteConfirmation` | Fallback message of the confirmation dialog. |
 | `extraData` | Object or function | `{}` | Extra fields merged into the posted data (e.g. a nonce or a static action name). If a function, it receives `ctx` and must return the extra fields object. |
 | `visibleWhen` | Object | None | Controls show/hide of page elements based on the selected action. Keys are **CSS selectors**, values are arrays of **action values** for which the element matching the selector should be visible. The element is hidden for every other action (and when no action is selected). |
 | `handlers` | Object | None | Per-action full override. Keys are action values, values are functions `(ctx) => ...` that bypass the AJAX flow entirely (e.g. to navigate away or trigger a download). |
@@ -176,6 +176,69 @@ const table = new FTable('#MyTableContainer', {
 1. When the selected action changes (or on init), the selectors listed in `visibleWhen` are shown/hidden according to the selected action.
 2. On "Apply", `runBulkAction()` validates that rows are selected and an action is chosen, runs the confirmation for `confirmActions`, disables the button, and posts the ids (under `idField`) plus `do_action` and `extraData` to `action`.
 3. After a successful request the table reloads, the button is restored, and the `bulkActionComplete` event is emitted. On failure the `bulkActionError` event is emitted. If a matching `handlers` entry exists for the selected action, step 2/3 are skipped entirely and the handler runs instead.
+
+#### confirmActions
+
+`confirmActions` determines which bulk actions require a confirmation dialog before they run. It accepts three forms. In every form the confirmation is only shown when `runBulkAction()` has at least one selected row and a chosen action.
+
+**1. Array of action names**
+
+The simplest form. Every listed action gets the fallback dialog (using `confirmTitle`/`confirmMessage`).
+
+```javascript
+bulkActions: {
+    // ... other options
+    confirmActions: ['trashLocations', 'deleteLocations'],
+    confirmTitle: 'Delete?',
+    confirmMessage: 'Are you sure you want to delete the selected records?'
+}
+```
+
+**2. Array of names and/or objects (per-action title/message)**
+
+Mix plain strings with objects. Object entries can override the dialog title and/or message for that specific action. `confirmTitle` and `confirmMessage` can be strings or functions that receive `ctx`.
+
+```javascript
+bulkActions: {
+    // ... other options
+    confirmActions: [
+        {
+            name: 'trashEvents',
+            confirmTitle: 'Trash events?',
+            confirmMessage: 'The events will be moved to the trash, not deleted.'
+        },
+        {
+            name: 'deleteEvents',
+            confirmMessage: (ctx) => `Are you sure you want to permanently delete ${ctx.ids.length} events?`
+        },
+        'deleteRecurrences'
+    ]
+}
+```
+
+**3. Function**
+
+The function receives `(doAction, ctx)`. It may return:
+- `true` → show the fallback dialog,
+- `false`/`null`/`undefined` → no confirmation,
+- an object `{ confirmTitle, confirmMessage }` → show a dialog with those values (both may be functions receiving `ctx`).
+
+```javascript
+bulkActions: {
+    // ... other options
+    confirmActions: (doAction, ctx) => {
+        if (doAction === 'deleteEvents') {
+            return {
+                confirmTitle: 'Delete events?',
+                confirmMessage: `Are you sure you want to permanently delete ${ctx.ids.length} events?`
+            };
+        }
+        return true; // default dialog for everything else
+    }
+}
+```
+
+`ctx` is the same object passed to `extraData`/`handlers`: `{ doAction, ids, selectedRows, table }`. This makes messages like "Are you sure you want to delete 10 rows?" easy to build dynamically from `ctx.ids.length`.
 
 ---
 
