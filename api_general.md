@@ -174,7 +174,7 @@ const table = new FTable('#MyTableContainer', {
 
 **Flow:**
 1. When the selected action changes (or on init), the selectors listed in `visibleWhen` are shown/hidden according to the selected action.
-2. On "Apply", `runBulkAction()` validates that rows are selected and an action is chosen, runs the confirmation for `confirmActions`, disables the button, and posts the ids (under `idField`) plus `do_action` and `extraData` to `action`.
+2. On "Apply", `runBulkAction()` validates that rows are selected and an action is chosen, runs the confirmation for `confirmActions`, disables the button, and posts the ids (under `idField`) plus `do_action` (the value of the select-element defined) and optional `extraData` to `action`.
 3. After a successful request the table reloads, the button is restored, and the `bulkActionComplete` event is emitted. On failure the `bulkActionError` event is emitted. If a matching `handlers` entry exists for the selected action, step 2/3 are skipped entirely and the handler runs instead.
 
 #### confirmActions
