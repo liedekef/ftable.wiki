@@ -306,17 +306,12 @@ MyTextField: {
 
 ---
 
-## livesearch
-- **Type**: Boolean
-- **Default**: False
-- **Description**: if set to true, for the select-type with inputAttributes or searchAttributes mentioning 'multiple', this allows a live search inside the dropdown
-
----
-
 ## options
 - **Type**: Object, Array, URL, or Function
 - **Default**: None
-- **Description**: Defines the source for an option list (e.g., combobox, radio buttons).
+- **Description**: Defines the source for an option list (e.g., radio buttons, dropdown).
+
+- If this is defined but not the field type, the field type is assumed to be "select".
 
 ### Defining an Object
 ```javascript
@@ -530,9 +525,10 @@ All possible options:
 - **Description**: The data type for this field. Possible values:
   - `'password'`: Shows a password input.
   - `'textarea'`: Shows a textarea.
-  - `'date'`: Shows a date picker. If jquery datepicker or fdatepicker extension is not installed/loaded, a html5 datepicker is used.
-              If a field is type date and jquery datepicker or fdatepicker is installed, you can also set the field option `displayFormat`: Format of date. See [jQueryUI datepicker formats](http://docs.jquery.com/UI/Datepicker/formatDate)
-  - `'radiobutton'`: Shows a radio button list.
+  - `'date'`: Shows a date picker. If fdatepicker is not installed/loaded, a html5 datepicker is used.
+              If a field is type date and fdatepicker is installed, you can also set the field option `displayFormat`: Format of date. See [fdatepicker formats](https://github.com/liedekef/fdatepicker/wiki#date-format-options)
+  - `'radiobutton'`: Shows a radio button list, see [options](#options).
+  - `'select'`: Shows a dropdown, see [options](#options). Also see [inputAttributes](#inputattributes) and/or [searchAttributes](#searchattributes) to add extra html attributes to the created select field (like "multiple", data-attributes to influence snapselect if installed)
   - `'checkbox'`: Shows a checkbox. If a field is checkbox, you can define additional field options:
     - `'values'`: Values for checked/unchecked states. Example: { '0' : 'Passive', '1' : 'Active' }. First value is for unchecked state, second value is for checked state.
     - `'label'`: By default, a checkbox's text changes when user changes the state of the checkbox. If you want to fix the text, you can set the label option for this field (string).
