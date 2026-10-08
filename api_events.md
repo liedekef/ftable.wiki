@@ -4,6 +4,7 @@
 
 - [bulkActionComplete](#bulkactioncomplete)
 - [bulkActionError](#bulkactionerror)
+- [columnsReordered](#columnsreordered)
 - [formClosed](#formclosed)
 - [formCreated](#formcreated)
 - [recordAdded](#recordadded)
@@ -33,6 +34,8 @@ const table = new FTable('#MyTableContainer', {
 });
 ```
 
+Only these events are recognized as configuration options: `formCreated`, `formClosed`, `recordsLoaded`, `recordAdded`, `recordUpdated`, `recordDeleted`, `selectionChanged`, `bulkActionComplete` and `bulkActionError`. All other events (e.g. `columnsReordered`) can only be registered with `table.on()`.
+
 ### Option 2: Custom Event Listeners
 ```javascript
 const table = new FTable('#MyTableContainer', { /*...*/ });
@@ -51,11 +54,17 @@ table.once('recordAdded', function(eventArgs) {
 });
 ```
 
-And to remove it (only with "on" of course):
+And to remove a listener you must pass the same callback function you registered (calling `table.off('recordAdded')` without a callback removes nothing):
 ```javascript
 const table = new FTable('#MyTableContainer', { /*...*/ });
 
-table.off('recordAdded');
+function onRecordAdded(eventArgs) {
+    // Handle record added event
+}
+table.on('recordAdded', onRecordAdded);
+
+// later...
+table.off('recordAdded', onRecordAdded);
 ```
 
 FTable also provides a convenient function to wait for dependant fields to be ready. 2 examples, both used in formCreated:
@@ -108,7 +117,8 @@ This event is raised after a bulk action has been successfully processed: the ta
 - **eventArgs.doAction**: The action value that was executed.
 - **eventArgs.ids**: Array of the processed record keys.
 - **eventArgs.selectedRows**: Array of the selected row elements.
-- **eventArgs.table**: The FTable instance.
+
+Note: the table has been reloaded before this event is emitted, so the `selectedRows` elements are the rows of the previous render - use `table.getSelectedRows()` if you need the current ones. `eventArgs` does not contain a `table` reference.
 
 ### Example:
 ```javascript
@@ -152,7 +162,7 @@ This event is raised when an edit or create form dialog is closed.
 ### Parameters:
 - **eventArgs.form**: The form as a DOM element.
 - **eventArgs.formType**: Can be `'edit'` or `'create'`.
-- **eventArgs.record**: The edited record (if the form is an edit form).
+- **eventArgs.record**: Always `null` - the record is not passed on close. Read the values from `eventArgs.form` instead.
 
 ### Example:
 ```javascript
@@ -176,7 +186,7 @@ This event is raised when an edit or create form is created for a record.
 ### Parameters:
 - **eventArgs.form**: The form as a DOM element.
 - **eventArgs.formType**: Can be `'edit'` or `'create'`.
-- **eventArgs.record**: The edited record (if the form is an edit/cline form).
+- **eventArgs.record**: The record the form was opened for (edit form, or a prefilled record for create/clone). `null` when a plain "add new record" form was opened.
 
 ### Example:
 ```javascript
@@ -223,7 +233,9 @@ const table = new FTable('#MyTableContainer', {
 
 ## recordDeleted
 
-This event is raised when a user successfully deletes a record.
+This event is raised when a record is successfully deleted through the delete confirmation (`deleteRecord`).
+
+**Note:** bulk deletes (`deleteRows`) do **not** emit this event.
 
 ### Parameters:
 - **eventArgs.record**: The deleted record.
@@ -323,10 +335,31 @@ const table = new FTable('#MyTableContainer', {
             
         // Show selected record details
         if (eventArgs.selectedRows.length === 1) {
-            const record = eventArgs.selectedRows[0].ftableRecord;
+            const record = eventArgs.selectedRows[0].recordData;
             console.log('Selected record:', record);
         }
     }
+});
+```
+
+---
+
+## columnsReordered
+
+This event is raised when the column order has changed (drag-and-drop reorder or `reorderColumnsByName`). It cannot be used as a configuration option, register it with `table.on()`.
+
+### Parameters:
+- **eventArgs.sourceField**: The field name of the moved column.
+- **eventArgs.targetField**: The field name of the column it was dropped on.
+- **eventArgs.insertAfter**: `true` when the column was placed after the target column.
+- **eventArgs.columnList**: The new column order (array of field names).
+
+### Example:
+```javascript
+const table = new FTable('#MyTableContainer', { /*...*/ });
+
+table.on('columnsReordered', function(eventArgs) {
+    console.log('New column order:', eventArgs.columnList);
 });
 ```
 

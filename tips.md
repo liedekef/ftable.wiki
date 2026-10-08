@@ -3,7 +3,7 @@
 ## Check if ftable is initialized
 ```js
 const myTable = document.getElementById('MyTableContainer');
-if (myTable && myTable.ftable) {
+if (myTable && myTable.ftableInstance) {
     console.log('fTable is initialized!');
 } else {
     console.log('fTable is NOT initialized.');
@@ -13,7 +13,12 @@ So, it is easy to call an instance and do things:
 
 ```js
 const myTable = document.getElementById('MyTableContainer');
-myTable.ftable.editRecordByKey(42);
+myTable.ftableInstance.editRecordByKey(42);
+```
+Or, simpler, keep a reference to the instance you created:
+```js
+const table = new FTable('#MyTableContainer', { /*...*/ });
+table.editRecordByKey(42);
 ```
 
 ## Prevent row select on click

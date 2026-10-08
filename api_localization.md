@@ -25,35 +25,53 @@ You can use the `messages` option to localize a FTable instance during initializ
 
 ```javascript
 messages: {
-    serverCommunicationError: 'An error occurred while communicating with the server.',
+    serverCommunicationError: 'An error occurred while communicating to the server.',
     loadingMessage: 'Loading records...',
     noDataAvailable: 'No data available!',
     addNewRecord: 'Add new record',
-    editRecord: 'Edit Record',
+    editRecord: 'Edit record',
     areYouSure: 'Are you sure?',
     deleteConfirmation: 'This record will be deleted. Are you sure?',
+    yes: 'Yes',
+    no: 'No',
     save: 'Save',
     saving: 'Saving',
     cancel: 'Cancel',
     deleteText: 'Delete',
     deleting: 'Deleting',
-    error: 'Error',
+    error: 'An error has occured',
+    warning: 'Warning',
     close: 'Close',
-    cannotLoadOptionsFor: 'Cannot load options for field {0}',
+    confirm: 'Confirm',
+    cannotLoadOptionsFor: 'Cannot load options for field {0}!',
     pagingInfo: 'Showing {0}-{1} of {2}',
+    canNotDeletedRecords: 'Can not delete {0} of {1} records!',
+    deleteProgress: 'Deleting {0} of {1} records, processing...',
     pageSizeChangeLabel: 'Row count',
     gotoPageLabel: 'Go to page',
-    canNotDeletedRecords: 'Cannot delete {0} of {1} records!',
-    deleteProggress: 'Deleted {0} of {1} records, processing...',
     sortingInfoPrefix: 'Sorting applied: ',
     sortingInfoSuffix: '',
     ascending: 'Ascending',
     descending: 'Descending',
     sortingInfoNone: 'No sorting applied',
+    resetSorting: 'Reset sorting',
+    resetOrder: 'Reset order',
     csvExport: 'CSV',
-    printTable: '🖨️  Print'
+    printTable: '🖨️ Print',
+    cloneRecord: 'Clone Record',
+    resetTable: 'Reset table',
+    resetTableConfirm: 'This will reset column visibility, column widths and page size to their defaults. Do you want to continue?',
+    resetTableTooltip: 'Resets column visibility, column widths and page size to defaults. Sorting is not affected.',
+    resetSearch: 'Reset',
+    columnSelectButton: '⊞ Columns',
+    multiSelectSelectAll: 'Select all',
+    pleaseWait: 'Please wait...'
 }
 ```
+
+You only have to pass the keys you want to change - the rest keeps its default value (the `messages` object is deep-merged with the defaults).
+
+Keys such as `saving`, `deleting`, `cannotLoadOptionsFor`, `canNotDeletedRecords`, `deleteProgress` and `multiSelectSelectAll` are still accepted for compatibility with older localizations, but the current FTable build does not read them.
 
 ### Example: Turkish Localization
 
@@ -102,9 +120,9 @@ const table = new FTable('#PersonTable', {
 
 ### Setting Localized Messages Globally
 
-To set localized messages for all FTable instances on your website, you can extend the default messages before creating any tables:
+To set localized messages for all FTable instances on your website, overwrite the shared default message object **before** creating any tables:
 
-#### Method 1: Using Static Method (if available)
+#### Method 1: Using the static `setMessages` method
 ```javascript
 // Set global messages before creating any FTable instances
 FTable.setMessages(turkishMessages);
@@ -114,18 +132,9 @@ const table1 = new FTable('#Table1', { /*...*/ });
 const table2 = new FTable('#Table2', { /*...*/ });
 ```
 
-#### Method 2: Using Prototype Extension
-```javascript
-// Extend the default messages
-if (FTable.prototype && FTable.prototype.defaultOptions) {
-    Object.assign(FTable.prototype.defaultOptions.messages, turkishMessages);
-}
+`FTable.setMessages(messages)` does an `Object.assign` on FTable's internal default messages, so it changes the defaults for every table you create **afterwards**. Tables that were already created keep the messages they were initialized with - they are not updated retroactively.
 
-// Or if the structure is different:
-FTable.defaultMessages = Object.assign(FTable.defaultMessages || {}, turkishMessages);
-```
-
-#### Method 3: Creating a Localization Helper
+#### Method 2: Creating a Localization Helper
 ```javascript
 function createLocalizedFTable(selector, options = {}) {
     return new FTable(selector, {
@@ -175,22 +184,26 @@ You can create your own localization files for sharing with the community. Here'
             pageSizeChangeLabel: 'Nombre de lignes',
             gotoPageLabel: 'Aller à la page',
             canNotDeletedRecords: 'Impossible de supprimer {0} enregistrement(s) sur {1} !',
-            deleteProggress: '{0} enregistrement(s) supprimé(s) sur {1}, traitement en cours...',
+            deleteProgress: '{0} enregistrement(s) supprimé(s) sur {1}, traitement en cours...',
             sortingInfoPrefix: 'Tri appliqué : ',
             sortingInfoSuffix: '',
             ascending: 'Croissant',
             descending: 'Décroissant',
             sortingInfoNone: 'Aucun tri appliqué',
+            resetSorting: 'Réinitialiser le tri',
+            resetOrder: "Réinitialiser l'ordre",
             csvExport: 'CSV',
-            printTable: '🖨️  Imprimer'
+            printTable: '🖨️  Imprimer',
+            cloneRecord: 'Cloner',
+            resetTable: 'Réinitialiser le tableau',
+            resetSearch: 'Réinitialiser',
+            columnSelectButton: '⊞ Colonnes',
+            multiSelectSelectAll: 'Tout sélectionner',
+            pleaseWait: 'Veuillez patienter...'
         };
 
-        // Set as default messages
-        if (FTable.setMessages) {
-            FTable.setMessages(frenchMessages);
-        } else if (FTable.prototype && FTable.prototype.defaultOptions) {
-            Object.assign(FTable.prototype.defaultOptions.messages, frenchMessages);
-        }
+        // Set as default messages for every table created afterwards
+        FTable.setMessages(frenchMessages);
     }
 })();
 ```
@@ -202,10 +215,11 @@ You can create your own localization files for sharing with the community. Here'
 Some localization messages support placeholders that will be replaced with dynamic values:
 
 - `{0}`, `{1}`, `{2}`, etc. - Positional placeholders
-- `cannotLoadOptionsFor`: `{0}` = field name
 - `pagingInfo`: `{0}` = start index, `{1}` = end index, `{2}` = total count
 - `canNotDeletedRecords`: `{0}` = failed count, `{1}` = total count
-- `deleteProggress`: `{0}` = completed count, `{1}` = total count
+- `deleteProgress`: `{0}` = completed count, `{1}` = total count
+
+> `canNotDeletedRecords` and `deleteProgress` are part of the message set (and of the older jQuery jTable localizations) but are not used by the current FTable build.
 
 ### Example with Custom Placeholder Handling
 ```javascript

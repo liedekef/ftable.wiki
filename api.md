@@ -6,13 +6,13 @@
 <div id="MyTableContainer"></div>
 ```
 
-To initialize a **fTable** instance, you can call the `ftable` method in the `ready` event of the `document`:
+To initialize a **fTable** instance, create a new `FTable` object (for example when the page is loaded):
 
-```javascript
+```html
 <script type="text/javascript">
-    $(document).ready(function () {        	
-       $('#MyTableContainer').ftable({
-            
+    document.addEventListener('DOMContentLoaded', function () {
+        const table = new FTable('#MyTableContainer', {
+
             // General options come here
 
             actions: {
@@ -23,7 +23,7 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
             }
 
             // Event handlers...
-        });		
+        });
     });
 </script>
 ```
@@ -41,14 +41,15 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 ## Complete Reference
 
 ### 1. [General Options](api_general)
-- [animationsEnabled](api_general#animationsenabled)
+- [animationsEnabled](api_general#animationsenabled) *(reserved)*
 - [bulkActions](api_general#bulkactions)
-- [closeOnOverlayClick](api_general#closeOnoverlayclick)
+- [closeOnOverlayClick](api_general#closeonoverlayclick)
 - [columnResizable](api_general#columnresizable)
 - [columnSelectable](api_general#columnselectable)
 - [columnSelectButton](api_general#columnselectbutton)
 - [csvExport](api_general#csvexport)
 - [defaultDateFormat](api_general#defaultdateformat)
+- [defaultDateLocale](api_general#defaultdatelocale)
 - [defaultSorting](api_general#defaultsorting)
 - [deleteConfirmation](api_general#deleteconfirmation)
 - [forcePost](api_general#forcepost)
@@ -67,8 +68,8 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 - [pageList](api_general#pagelist)
 - [pageSize](api_general#pagesize)
 - [pageSizes](api_general#pagesizes)
-- [printTable](api_general#printtable)
 - [pageSizeChangeArea](api_general#pagesizechangearea)
+- [printTable](api_general#printtable)
 - [reorder](api_general#reorder)
 - [saveUserPreferences](api_general#saveuserpreferences)
 - [saveUserPreferencesMethod](api_general#saveuserpreferencesmethod)
@@ -109,7 +110,7 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 - [listClassEntry](api_fieldoptions#listclassentry)
 - [listClassHeader](api_fieldoptions#listclassheader)
 - [listEscapeHTML](api_fieldoptions#listescapehtml)
-- [livesearch](api_fieldoptions#livesearch)
+- [noCache](api_fieldoptions#nocache)
 - [options](api_fieldoptions#options)
 - [placeholder](api_fieldoptions#placeholder)
 - [searchable](api_fieldoptions#searchable)
@@ -120,9 +121,11 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 - [searchType](api_fieldoptions#searchtype)
 - [sorting](api_fieldoptions#sorting)
 - [title](api_fieldoptions#title)
+- [tooltip](api_fieldoptions#tooltip)
 - [type](api_fieldoptions#type)
 - [visibility](api_fieldoptions#visibility)
 - [width](api_fieldoptions#width)
+- [SnapSelect (optional dependency)](api_fieldoptions#snapselect-optional-dependency)
 
 ---
 
@@ -137,12 +140,12 @@ To initialize a **fTable** instance, you can call the `ftable` method in the `re
 
 ### 4. [Methods](api_methods)
 Static methods:
-- [FTable.waitForFieldReady](api_methods#ftable.waitforfieldready)
-- [FTableHttpClient.get](api_methods#ftablehttpclient.get)
-- [FTableHttpClient.post](api_methods#ftablehttpclient.post)
+- [FTable.waitForFieldReady](api_methods#ftablewaitforfieldready)
+- [FTable.setMessages](api_methods#ftablesetmessages)
+- [FTableHttpClient.get](api_methods#ftablehttpclientget)
+- [FTableHttpClient.post](api_methods#ftablehttpclientpost)
 
 Instance methods:
-- [addRecordToTable](api_methods#addrecordtotable)
 - [bulkDelete](api_methods#bulkdelete)
 - [closeChildTable](api_methods#closechildtable)
 - [deleteRecord](api_methods#deleterecord)
@@ -158,6 +161,9 @@ Instance methods:
 - [hideColumn](api_methods#hidecolumn)
 - [load](api_methods#load)
 - [openChildTable](api_methods#openchildtable)
+- [performCreate](api_methods#performcreate)
+- [performDelete](api_methods#performdelete)
+- [performUpdate](api_methods#performupdate)
 - [recalcColumnWidths](api_methods#recalccolumnwidths)
 - [recalcColumnWidthsOnce](api_methods#recalccolumnwidthsonce)
 - [reload](api_methods#reload)
@@ -171,12 +177,14 @@ Instance methods:
 - [toggleRowSelection](api_methods#togglerowselection)
 - [updateRowData](api_methods#updaterowdata)
 - [updateFullRowData](api_methods#updatefullrowdata)
+- [Additional public methods](api_methods#additional-public-methods)
 
 ---
 
 ### 5. [Events](api_events)
 - [bulkActionComplete](api_events#bulkactioncomplete)
 - [bulkActionError](api_events#bulkactionerror)
+- [columnsReordered](api_events#columnsreordered)
 - [formClosed](api_events#formclosed)
 - [formCreated](api_events#formcreated)
 - [recordAdded](api_events#recordadded)

@@ -2,17 +2,18 @@
 
 - [animationsEnabled](#animationsenabled)
 - [bulkActions](#bulkactions)
-- [closeOnOverlayClick](#closeOnoverlayclick)
+- [closeOnOverlayClick](#closeonoverlayclick)
 - [columnResizable](#columnresizable)
 - [columnSelectable](#columnselectable)
 - [columnSelectButton](#columnselectbutton)
 - [csvExport](#csvexport)
 - [defaultDateFormat](#defaultdateformat)
+- [defaultDateLocale](#defaultdatelocale)
 - [defaultSorting](#defaultsorting)
 - [deleteConfirmation](#deleteconfirmation)
 - [forcePost](#forcepost)
 - [gotoPageArea](#gotopagearea)
-- [listCache](api_general#listcache)
+- [listCache](#listcache)
 - [listQueryParams](#listqueryparams)
 - [loadingAnimationDelay](#loadinganimationdelay)
 - [logLevel](#loglevel)
@@ -27,8 +28,6 @@
 - [pageSize](#pagesize)
 - [pageSizes](#pagesizes)
 - [pageSizeChangeArea](#pagesizechangearea)
-- [printExtraStyles](#printextrastyles)
-- [printMode](#printmode)
 - [printTable](#printtable)
 - [reorder](#reorder)
 - [saveUserPreferences](#saveuserpreferences)
@@ -60,7 +59,6 @@ Set options in FTable initialization code. For example, to disable column resizi
 document.addEventListener('DOMContentLoaded', function() {
     const table = new FTable('#MyTableContainer', {
         columnResizable: false, // Disable column resizing
-        animationsEnabled: true,
         title: 'My Data Table',
         // Other options...
         actions: {
@@ -79,7 +77,6 @@ If you want to reuse the same configuration across multiple tables, you can crea
 ```javascript
 const defaultFTableConfig = {
     columnResizable: false,
-    animationsEnabled: false,
     csvExport: true,
     printTable: true
 };
@@ -107,7 +104,7 @@ const table2 = new FTable('#Table2', {
 ### animationsEnabled
 - **Type**: Boolean
 - **Default**: `true`
-- **Description**: Indicates whether FTable shows animations when creating, updating, or deleting a row.
+- **Reserved**: this option is currently **not used** by FTable - rows are added/updated/removed without animation, whatever the value. It only exists for backwards compatibility with the old jQuery version.
 
 ---
 
@@ -175,7 +172,7 @@ const table = new FTable('#MyTableContainer', {
 **Flow:**
 1. When the selected action changes (or on init), the selectors listed in `visibleWhen` are shown/hidden according to the selected action.
 2. On "Apply", `runBulkAction()` validates that rows are selected and an action is chosen, runs the confirmation for `confirmActions`, disables the button, and posts the ids (under `idField`) plus `do_action` (the value of the select-element defined) and optional `extraData` to `action`.
-3. After a successful request the table reloads, the button is restored, and the `bulkActionComplete` event is emitted. On failure the `bulkActionError` event is emitted. If a matching `handlers` entry exists for the selected action, step 2/3 are skipped entirely and the handler runs instead.
+3. After a successful request the table reloads, the button is restored, and the `bulkActionComplete` event is emitted. On failure the `bulkActionError` event is emitted. If a matching `handlers` entry exists for the selected action, the confirmation still runs, but the request/button-reload part of steps 2/3 is skipped and the handler runs instead (it receives the same `ctx` and is responsible for everything that happens next).
 
 #### confirmActions
 
@@ -266,7 +263,7 @@ bulkActions: {
 ### columnSelectButton
 - **Type**: Boolean
 - **Default**: `false`
-- **Description**: If set to true, a small button will show next to the table title to allows users to show/hide data columns
+- **Description**: If set to true, a small button will show next to the table title to allow users to show/hide data columns. The button is only created when a [`title`](#title) is set and [`columnSelectable`](#columnselectable) is not disabled.
 
 ---
 
@@ -287,9 +284,9 @@ bulkActions: {
 
 ### defaultDateLocale
 - **Type**: String
-- **Default**: None,
+- **Default**: `''`
 - **Description**: Default locale used to display values for a field of type 'date' in case no specific datepicker is used. Example: `'nl-BE'` or `'en-US'`.
-  Default is empty, meaning your browser locale is used (the same format as the input datepicker then).
+  When the value is empty, FTable falls back to the raw stored value (no locale-specific formatting is applied).
 
 ---
 
@@ -301,9 +298,9 @@ bulkActions: {
 ---
 
 ### deleteConfirmation
-- **Type**: Boolean or Function
-- **Default**: `true`
-- **Description**: Controls the delete confirmation process. If true, the confirmation text is taken from the localization option messages.deleteConfirmation. If a function, it can customize the confirmation message and behavior.
+- **Type**: Function
+- **Default**: None
+- **Description**: Customizes the delete confirmation process. Without this option FTable always shows its confirmation dialog (using the `deleteConfirmation`/`areYouSure` localization strings). If a function is given, it runs before the dialog: it can change the confirmation message or cancel the delete entirely.
 
 **Function example:**
 ```javascript
@@ -311,7 +308,6 @@ const table = new FTable('#MyTableContainer', {
     deleteConfirmation: function(data) {
         data.deleteConfirmMessage = 'Are you sure to delete person ' + data.record.Name + '?';
         // You can also set data.cancel = true to prevent deletion
-        // Or data.deleteConfirm = false to skip confirmation dialog
     },
     // ... other options
 });
@@ -322,15 +318,16 @@ Function argument properties:
 - **record**: Actual deleting record. For example, you can get Name property of record as data.record.Name.
 - **cancel**: You can set data.cancel to true to cancel delete process (default value is false).
 - **cancelMessage**: If you cancel the delete process, you can show a message to the user that explains the cancellation reason.
-- **deleteConfirm**: A boolean value indicates whether to show a delete confirmation message or not (default value is true).
-- **deleteConfirmMessage**: If confirmation enabled, you can set a custom confirmation message.
+- **deleteConfirmMessage**: The confirmation message shown in the dialog; you can overwrite it with a custom one.
+
+The confirmation dialog itself is always shown afterwards (there is no way to skip it).
 
 ---
 
 ### forcePost
 - **Type**: Boolean
 - **Default**: `true`
-- **Description**: if true (the default), all requests from fTable are made via POST, not GET. Set to false to have listActions done via GET
+- **Description**: if true (the default), read requests (listAction, field-option URLs and editRecordViaAjax) are made via POST, not GET. Set to false to have them done via GET. Note: create/update/delete/bulk requests are always POST.
 
 ---
 
@@ -352,21 +349,12 @@ Function argument properties:
 ---
 
 ### listQueryParams
-- **Type**: Object or Function
-- **Default**: Empty object
-- **Description**: A list of parameters to be used on every load call.
+- **Type**: Function
+- **Default**: None
+- **Description**: A function returning a list of parameters to be added to every load call. The parameters are merged in **last**, so they override parameters with the same name coming from the load call itself (paging, sorting, search, ...).
 
-**Examples:**
+**Example:**
 ```javascript
-// Static parameters
-const table = new FTable('#MyTableContainer', {
-    listQueryParams: {
-        'action': "my_action",
-        'other_param': "other_value"
-    },
-    // ... other options
-});
-
 // Dynamic parameters (evaluated on each load)
 const table = new FTable('#MyTableContainer', {
     listQueryParams: function() {
@@ -380,23 +368,28 @@ const table = new FTable('#MyTableContainer', {
 });
 ```
 
+Note: only the function form is supported - a plain object is ignored.
+
 ---
 
 ### loadingAnimationDelay
 - **Type**: Integer
-- **Default**: `500`
-- **Description**: Delay (in milliseconds) before showing the 'loading...' animation.
+- **Default**: `1000`
+- **Description**: Delay (in milliseconds) before showing the 'loading...' animation. Use `0` to show it immediately.
 
 ---
 
 ### logLevel
-- **Type**: string or integer
-- **Default**: `warning`
-- **Description**: limit fTable console messages to the mentioned level. Possible values:
-  - `'debug'`
-  - `'info'`
-  - `'warn'`
-  - `'error'`
+- **Type**: Integer
+- **Default**: `2` (`FTableLogger.LOG_LEVELS.WARN`)
+- **Description**: limit fTable console messages to the mentioned level. Use the numeric constants:
+  - `0` (`DEBUG`) - all messages
+  - `1` (`INFO`)
+  - `2` (`WARN`) - default
+  - `3` (`ERROR`)
+  - `4` (`NONE`) - no messages at all
+
+  Strings are not supported: `FTableLogger.LOG_LEVELS` holds the numeric values.
 
 ---
 
@@ -421,6 +414,13 @@ If user selects multiple column for sorting, fTable sends column names seperated
 
 ---
 
+### multiSortingCtrlKey
+- **Type**: Boolean
+- **Default**: `true`
+- **Description**: Only relevant when [`multiSorting`](#multisorting) is enabled. If `true`, a new sort is only added to the existing sorting when the user holds the CTRL/CMD key (a plain click then replaces the sorting). Set to `false` to always add to the current sorting.
+
+---
+
 ### openChildAsAccordion
 - **Type**: Boolean
 - **Default**: `false`
@@ -431,7 +431,7 @@ If user selects multiple column for sorting, fTable sends column names seperated
 ### orderResetButton
 - **Type**: Boolean
 - **Default**: `true`
-- **Description**: Indicates whether to show a order reset button if the column order is not the standard defined order
+- **Description**: Shows a button to reset the column order to the originally defined order. The button is only created when [`reorder`](#reorder) is enabled.
 
 ---
 
@@ -454,10 +454,11 @@ If user selects multiple column for sorting, fTable sends column names seperated
 ### pageSize
 - **Type**: Number
 - **Default**: `10`
-- **Description**: Number of rows per page. pageSize option can be changed later as like below:
+- **Description**: Number of rows per page (must be one of [`pageSizes`](#pagesizes)). The value used while paging is copied into the table state on the first load and can be changed at runtime with the page-size combobox or:
 ```javascript
-$('#MyTableContainer').ftable('option', 'pageSize', 20);
+table.changePageSize(20);
 ```
+Note: this is not a jQuery plugin - `table` is the FTable instance (`new FTable(...)` or `document.querySelector('#MyTableContainer').ftableInstance`).
 
 ---
 
@@ -472,20 +473,6 @@ $('#MyTableContainer').ftable('option', 'pageSize', 20);
 - **Type**: Boolean
 - **Default**: `true`
 - **Description**: Determines whether the 'page size change combobox' is visible.
-
----
-
-### printExtraStyles
-- **Type**: String
-- **Default**: none
-- **Description**: extra CSS (inline) to be added to the print dialog if you want to change the print layout
-
----
-
-### printMode
-- **Type**: String
-- **Default**: `iframe`
-- **Description**: Which method should be used to open the print dialog. Possible values: `iframe` or `popup`
 
 ---
 
@@ -520,10 +507,10 @@ Saving/restoring preferences are based on a hashed value that is generated using
 
 ### saveUserPreferencesMethod
 - **Type**: String
-- **Default**: `localstorage`
-- **Description**: Indicates how fTable saves/loads user preferences. Possible values:
-  - `'localstorage'`: Store user preferences in browser local storage (default and preferred)
-  - `'cookie'`: Store user preferences in cookies. You need to load the jQuery [js-cookie](https://github.com/js-cookie/js-cookie) plugin first for this to work
+- **Default**: `'localStorage'`
+- **Description**: Indicates how fTable saves/loads user preferences. Possible values (case-sensitive):
+  - `'localStorage'`: Store user preferences in browser local storage (default and preferred)
+  - `'cookie'`: Store user preferences in browser cookies (plain `document.cookie`, no extra library needed)
 
 ---
 
@@ -537,15 +524,15 @@ Saving/restoring preferences are based on a hashed value that is generated using
 ### selectingCheckboxes
 - **Type**: Boolean
 - **Default**: `false`
-- **Description**: Indicates whether fTable shows a checkbox column for selecting rows.
+- **Description**: Indicates whether fTable shows a checkbox column for selecting rows. Only works when [`selecting`](#selecting) is also enabled.
 
 ---
 
 ### selectOnRowClick
 - **Type**: Boolean
 - **Default**: `true`
-- **Description**: Indicates whether users can select a row by clicking anywhere on it.
-  If a row contains a clickable element (like a link, button, ..), clicking on that element also selects the row if this option is set. If you want to prevent the row select in this case, give the element the class "norowselectonclick".
+- **Description**: Indicates whether users can select a row by clicking anywhere on it (only when [`selecting`](#selecting) is enabled).
+  Clicks on interactive elements (input, button, select, textarea, link) never select the row; add the class `"norowselectonclick"` to any other element to keep it from selecting the row. Set this option to `false` to disable row selection by clicking altogether.
 
 ---
 
@@ -559,14 +546,14 @@ Saving/restoring preferences are based on a hashed value that is generated using
 ### sortingResetButton
 - **Type**: Boolean
 - **Default**: `false`
-- **Description**: Indicates whether to show a sorting reset button if the sorting is not the standard defined sorting
+- **Description**: Shows a button to clear the current sorting. Only created when [`sorting`](#sorting) is enabled; it appears as soon as the table is sorted.
 
 ---
 
 ### sortingInfoSelector
 - **Type**: String
 - **Default**: `''`
-- **Description**: if not empty, it should be a jquery selector where the current applied table sorting will be displayed. The localized messages sortingInfoPrefix and sortingInfoSuffix are used too.
+- **Description**: if not empty, it should be a CSS selector (a plain `document.querySelector`, e.g. `'#currentSorting'`) where the current applied table sorting will be displayed. Only used when [`sorting`](#sorting) is enabled. The localized messages sortingInfoPrefix and sortingInfoSuffix are used too.
 
 ---
 
@@ -619,8 +606,6 @@ You can also use some additional options for each toolbar item:
 
 buttonClass: used to add custom css classes to the toolbar item.  
 buttonId: used to set a custom ID on the toolbar item.
-buttonTextClass: used to add custom css classes to the text of the toolbar item button.  
-buttonTextId: used to set a custom ID on the text of the toolbar item button.
 tooltip: used to set a tool tip for this item. fTable sets HTML 'title' attribute.
 
 The items added via the toolbar option are added before any items added by fTable itself. 
@@ -629,7 +614,7 @@ The items added via the toolbar option are added before any items added by fTabl
 
 ### toolbarreset
 - **Type**: Boolean
-- **Default**: `false`
+- **Default**: `true`
 - **Description**: Indicates whether the toolbar should show the seach reset button. If '`toolbarsearch`' is not set, this setting is ognored
 
 ---

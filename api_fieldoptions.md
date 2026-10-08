@@ -20,7 +20,7 @@
 - [listClassEntry](#listclassentry)
 - [listClassHeader](#listclassheader)
 - [listEscapeHTML](#listescapehtml)
-- [livesearch](#livesearch)
+- [noCache](#nocache)
 - [options](#options)
 - [placeholder](#placeholder)
 - [searchable](#searchable)
@@ -35,6 +35,7 @@
 - [type](#type)
 - [visibility](#visibility)
 - [width](#width)
+- [SnapSelect (optional dependency)](#snapselect-optional-dependency)
 
 ---
 
@@ -66,14 +67,13 @@ FieldName: {
 ## create
 - **Type**: Boolean
 - **Default**: `true`
-- **Description**: Indicates whether this field is shown in the "create record" form. Default is `false` for the [`key`](#key) field and `true` for other fields.
+- **Description**: Indicates whether this field is shown in the "create record" form. Defaults to `true` for normal fields and `false` for [action](#action) columns. For the [`key`](#key) field FTable forces `create` to `true` and the field [`type`](#type) to `'hidden'`, unless you explicitly set `create: true` yourself (then the key is shown as a regular input).
 
 ---
 
 ### dateFormat
 - **Type**: String
 - **Default**: none
-- **Also supported**: `'displayFormat'` (original field option name)
 - **Description**: per-field override of the generic option `'defaultDateFormat'`. Format of a date field if a datepicker is detected (fdatepicker currently). See the format of the accordingly detected datepicker. If no datepicker is detected, this value is ignored, but see `'dateLocale`'
 
 ---
@@ -93,7 +93,7 @@ FieldName: {
 ---
 
 ## dependsOn
-- **Type**: String or Array
+- **Type**: String (comma-separated field names)
 - **Default**: None
 - **Description**: Used to create **cascaded dropdowns**. If a combobox field depends on another combobox, FTable can automatically create cascaded dropdowns. The dependsOn can also be a text field (or anything that supports getting the value).
 
@@ -108,7 +108,7 @@ CityId: {
     title: 'City',
     dependsOn: 'CountryId', // Cities depend on countries.
     options: function (data) {
-        if (data.source == 'list') {
+        if (data.source == 'table') {
             return 'Demo/GetCityOptions?countryId=0'; // Return URL for all cities.
         }
         return 'Demo/GetCityOptions?countryId=' + data.dependedValues.CountryId;
@@ -116,9 +116,10 @@ CityId: {
 }
 ```
 
-A field can depend on multiple fields. Use a comma-separated string or an array:
+A field can depend on multiple fields. Use a comma-separated string:
 - `dependsOn: 'ContinentalId,CountryId'`
-- `dependsOn: ['ContinentalId', 'CountryId']`
+
+(An array is **not** supported: FTable splits the value on commas, so `dependsOn: ['ContinentalId', 'CountryId']` is ignored.)
 
 The `dependsOn` option works in tandem with dependedValues, as shown in the example above.
 
@@ -150,7 +151,7 @@ Use this for calculated columns, child tables, etc.
 ## edit
 - **Type**: Boolean
 - **Default**: `true`
-- **Description**: Indicates whether this field is shown in the "edit record" form. Default is `false` for the [`key`](#key) field and `true` for other fields.
+- **Description**: Indicates whether this field is shown in the "edit record" form. Defaults to `true` for normal fields and `false` for [action](#action) columns. For the [`key`](#key) field FTable forces `edit` to `true` and the field [`type`](#type) to `'hidden'`, unless you explicitly set `edit: true` yourself (then the key is shown as a regular input).
 
 ---
 
@@ -181,10 +182,9 @@ Name: {
 ```
 
 - `data.formType`: Can be `'create'` or `'edit'`.
-- `data.form`: Reference to the parent form element.
 - `data.inputField`: The original input field (vanilla DOM element).
 - `data.record`: The editing record (for `'edit'` forms).
-- `data.value`: The current value of the field.
+- `data.field`: The field definition itself.
 
 The `data.inputField` can come in handy if you just want to prepend something to the input field but don't want to code the field itself again. As an example, here is a field called "files" that in the list (display) shows a list of uploaded files and in the create/edit shows this list before the files-input field:
 
@@ -266,8 +266,7 @@ MyTextField: {
 - **Default**: `false`
 - **Description**: Indicates whether this field is the **primary key** of the record. Every record must have one key field.
 
-- If `key` is `true`, [`create`](#create) and [`edit`](#edit) default to `false`.
-- In the edit/create modals: if the key field is not editable, a hidden input is generated for it. If the key field is editable (by setting the **edit** option to true), the key's original value (the value before update) is posted to the server as **ftRecordKey**.
+- In the edit/create modals, the key field is always included: by default FTable forces the field [`type`](#type) to `'hidden'` (so a hidden input carrying the key is posted under the key field name). If you set [`edit`](#edit) (or [`create`](#create)) explicitly to `true`, the key is shown as a regular editable input instead.
 
 ---
 
@@ -306,6 +305,13 @@ MyTextField: {
 
 ---
 
+## noCache
+- **Type**: Boolean, Function or Object
+- **Default**: `false`
+- **Description**: Skips the option-list cache for this field. `true` always fetches fresh options, a function is called with `{ context, ...params }` (return `true` to bypass the cache), an object can set it per context: `{ table: true, create: false, edit: true, search: true }`. See also the general option [`listCache`](api_general#listcache).
+
+---
+
 ## options
 - **Type**: Object, Array, URL, or Function
 - **Default**: None
@@ -340,13 +346,13 @@ PhoneType: {
 }
 ```
 
-### Disabled and selected
-You can provide the disabled and selected attributes (like for regular select options) too:
+### Disabled options
+You can disable options (like for regular select options). Note: a `selected` property is **not** supported - which option is selected always follows the value of the record (or the [`defaultValue`](#defaultvalue) in a create form):
 ```javascript
 PhoneType: {
     title: 'Phone type',
     options: [
-        { Value: '1', DisplayText: 'Home phone', selected: true },
+        { Value: '1', DisplayText: 'Home phone' },
         { Value: '2', DisplayText: 'Office phone', disabled: true },
         { Value: '3', DisplayText: 'Cell phone' }
     ]
@@ -377,7 +383,7 @@ PhoneType: {
     ]
 }
 ```
-These data-values will be added as data-attributes to the select/radiobox items.
+These data-values will be added as data-attributes to the `<option>` elements of the select (they are not applied to radio buttons).
 
 ### Defining a URL
 ```javascript
@@ -426,7 +432,7 @@ The function either returns an option list (array) or an url where options can b
 PhoneType: {
     title: 'Phone type',
     options: function (data) {
-        if (data.source == 'list') {
+        if (data.source == 'table') {
             return '/Demo/GetPhoneTypes.php?UserType=0';
         }
         return '/Demo/GetPhoneTypes.php?UserType=' + data.record.UserType;
@@ -436,23 +442,23 @@ PhoneType: {
 
 For optimization, FTable caches all option lists based on the URL and serves options from local cache if you use the exactly same URL. You can clear the cache if you call data.clearCache() method in your function.
 
-IMPORTANT: FTable also uses this function to show the related field in the table for each shown record. This is because your record contains Value of the field, not DisplayText and FTable needs to show display text (instead of value) in the table. So, when data.source=='list', returning different URLs causes more than one download to list records in the table. This may be a major performance problem. So, as shown the sample above, return URL of all options while listing (data.source=='list') and return filtered options in edit/create forms (if you need).
+IMPORTANT: FTable also uses this function to show the related field in the table for each shown record. This is because your record contains Value of the field, not DisplayText and FTable needs to show display text (instead of value) in the table. So, when data.source=='table', returning different URLs causes more than one download to list records in the table. This may be a major performance problem. So, as shown the sample above, return URL of all options while rendering the table (data.source=='table') and return filtered options in edit/create forms (if you need).
 
-You may want to return the data from server with an AJAX request. In this situation, you should get the data from server synchronously since you should return the options from the function. See demo and fetch async option.
+You may want to return the data from server with an AJAX request. The function may be asynchronous: FTable awaits the returned promise (`result = await field.options(data)`), so you can simply return a `fetch()` promise or use `async function (data) {...}`. See demo and fetch async option.
 
 All possible options:
-- `data.source`: Can be `'list'`, `'create'`, or `'edit'`.
+- `data.source`: Can be `'table'`, `'create'`, `'edit'` or `'search'`.
 - `data.record`: The related record.
 - `data.dependedValues`: Values of depended fields (if [`dependsOn`](#dependson) is used).
 - `data.clearCache()`: This method is used to clear the cache for the currently returning URL. So, you can ensure that your options will be re-downloaded.
-- `data.form`: This field is used to get a reference to the create/edit form (as DOM element). It's valid if data.source is 'create' or 'edit'.
+- `data.form`: Reference to the create/edit form (as DOM element). It is only present while handling a [`dependsOn`](#dependson) change, not on the initial render of the form.
 
 ---
 
 ## placeholder
 - **Type**: text
 - **Default**: None
-- **Description**: Allows an extra placeholder in the input field. If the type is checkbox/radiobox, the text will be shown underneath it
+- **Description**: Allows an extra placeholder in the input field: for text-like inputs it is used as the placeholder attribute, for a `select` an empty first option with this text is prepended (and it is used as the text of the SnapSelect placeholder for multi-selects). It is not used for checkbox/radio fields.
 
 ---
 
@@ -478,23 +484,23 @@ All possible options:
 ---
 
 ## searchOptions
-- **Type**: text
+- **Type**: same forms as [options](#options)
 - **Default**: none
-- **Description**: like [options](#options) , but only for the searchbar select-field. If not specified, `options` will be used if present
+- **Description**: like [options](#options) , but only for the searchbar select-field. If not specified, `options` will be used if present. Note: it is only used when the search input is actually a select (see [searchType](#searchtype)); a field without a `type` only becomes a searchbar select when it has `options`.
 
 ---
 
 ## searchPlaceholder
 - **Type**: text
 - **Default**: None
-- **Description**: Allows an extra placeholder in the searchbar input field. If not specified, the placeholder value will be taken, and if that's empty the text "Search..."
+- **Description**: Allows an extra placeholder in the searchbar input field. If not specified, the placeholder value will be taken, and if that's empty a default is used: `"Search..."` for text inputs, `"Type or select..."` for datalists and the multiselect placeholder for multi-selects (date search fields fall back to an empty placeholder).
 
 ---
 
 ## searchType
-- **Type**: Boolean
+- **Type**: String
 - **Default**: empty (value of "type" is taken)
-- **Description**: the search type of a column is taken from the field type by default, but this allows to change that (so you can search via text on a select-field for example)
+- **Description**: the search type of a column is taken from the field type by default, but this allows to change that (so you can search via text on a select-field for example). Possible values are the same as [type](#type) (`'text'`, `'date'`, `'checkbox'`, `'select'`, `'datalist'`, ...).
 
 ---
 
@@ -526,13 +532,14 @@ All possible options:
   - `'password'`: Shows a password input.
   - `'textarea'`: Shows a textarea.
   - `'date'`: Shows a date picker. If fdatepicker is not installed/loaded, a html5 datepicker is used.
-              If a field is type date and fdatepicker is installed, you can also set the field option `displayFormat`: Format of date. See [fdatepicker formats](https://github.com/liedekef/fdatepicker/wiki#date-format-options)
-  - `'radiobutton'`: Shows a radio button list, see [options](#options).
-  - `'select'`: Shows a dropdown, see [options](#options). Also see [inputAttributes](#inputattributes) and/or [searchAttributes](#searchattributes) to add extra html attributes to the created select field (like "multiple", data-attributes to influence snapselect if installed)
+              If a field is type date and fdatepicker is installed, you can use the field option `dateFormat`: Format of date. See [fdatepicker formats](https://github.com/liedekef/fdatepicker/wiki#date-format-options)
+  - `'radio'`: Shows a radio button list, see [options](#options).
+  - `'select'`: Shows a dropdown, see [options](#options). Also see [inputAttributes](#inputattributes) and/or [searchAttributes](#searchattributes) to add extra html attributes to the created select field (like `"multiple"`, and `data-` attributes to configure the optional [SnapSelect](#snapselect-optional-dependency)).
   - `'checkbox'`: Shows a checkbox. If a field is checkbox, you can define additional field options:
     - `'values'`: Values for checked/unchecked states. Example: { '0' : 'Passive', '1' : 'Active' }. First value is for unchecked state, second value is for checked state.
     - `'label'`: By default, a checkbox's text changes when user changes the state of the checkbox. If you want to fix the text, you can set the label option for this field (string).
-  - `'hidden'`: Hides the field in the table. You may want to use the option `defaultValue` with hidden types, so the given default value is automatically set as value for the hidden field when the form is created.
+  - `'hidden'`: Renders the field as a hidden input in the create/edit forms (no label, no visible input). Use [`visibility`](#visibility) or [`list`](#list) to control whether the column shows in the table. You may want to use the option `defaultValue` with hidden types, so the given default value is automatically set as value for the hidden field when the form is created.
+  - `'file'`: Shows a file input.
   - `'range','week','datetime-local',...`: any valid html5 input-type
   - `'datalist'`: this also needs the `'options'` for its values
 ```javascript
@@ -558,5 +565,68 @@ mydatalist: {
 
 ## width
 - **Type**: Percentage
-- **Default**: `'10%'`
-- **Description**: The width of the column in the table (e.g., `'30%'`). Ensure all column widths add up to 100%.
+- **Default**: none - all visible columns get an equal share (`100% / number of visible columns`)
+- **Description**: The width of the column in the table (e.g., `'30%'`). Ensure all column widths add up to 100%. If you resize a column with the mouse, the calculated widths are stored in your user preferences.
+
+---
+
+## SnapSelect (optional dependency)
+
+[SnapSelect](https://github.com/liedekef/snapselect) (`@liedekef/snapselect`) is an **optional** library that replaces a plain `<select>` with a modern dropdown (search, tags, select-all, clear button, ajax, ...). FTable has no hard dependency on it: FTable only enhances fields where the select is created with the **`multiple`** attribute, and only when SnapSelect is loaded. Everything else (single selects, the page-size select, ...) stays a native `<select>`.
+
+FTable works without SnapSelect; nothing breaks if it is absent.
+
+### Installing
+Load SnapSelect's CSS **and** JS before you create the FTable instance (its global `SnapSelectClass` is what FTable looks for):
+
+```html
+<link rel="stylesheet" href="/path/to/snapselect/dist/css/snapselect.min.css">
+<script src="/path/to/snapselect/dist/js/snapselect.min.js"></script>
+```
+
+Or with npm: `npm install @liedekef/snapselect` and import `@liedekef/snapselect/dist/css/snapselect.min.css` + the js file from `dist/js/snapselect.min.js`.
+
+### Which selects get transformed
+Only selects FTable builds through its multi-select wrapper are enhanced (`_buildMultiSelect()`):
+
+- a **create/edit form field** of type `'select'` (or a field with `options`) whose [`inputAttributes`](#inputattributes) contain `multiple`:
+
+```javascript
+Tags: {
+    title: 'Tags',
+    options: '/Demo/GetTagOptions',
+    inputAttributes: "multiple data-live-search=true data-select-all-option=true"
+}
+```
+
+- the **searchbar select** of a column whose [`searchAttributes`](#searchattributes) (or `inputAttributes`) contain `multiple`:
+
+```javascript
+Tags: {
+    title: 'Tags',
+    options: '/Demo/GetTagOptions',
+    searchAttributes: "multiple data-live-search=true"
+}
+```
+
+Without SnapSelect these are plain native `<select multiple>` elements (wrapped in a `div.ftable-multiselect-wrap`), so your page keeps working.
+
+### Configuring SnapSelect per field
+SnapSelect reads its configuration from `data-` attributes on the `<select>` element, and FTable copies everything from `inputAttributes` / `searchAttributes` onto that element. Supported attributes include:
+
+| Attribute | Meaning |
+|---|---|
+| `multiple` | turns the field into a multi-select (this is what triggers SnapSelect) |
+| `data-live-search` | show a search box inside the dropdown (`true`/`false`) |
+| `data-placeholder` | placeholder text - FTable fills this from the field [`placeholder`](#placeholder) (or the `multiSelectPlaceholder` message) automatically |
+| `data-select-all-option` | add a "Select All" entry (multi-select only) |
+| `data-select-optgroups` | clicking an optgroup label selects/deselects the whole group |
+| `data-max-selections` | maximum number of selected values |
+| `data-show-clear-button` | show a clear ("x") button |
+| `data-close-on-select` | close the dropdown after picking an option |
+| `data-default-text` | text shown when nothing is selected |
+
+Other option properties (`Data` on options, option groups, `disabled`) keep working, because SnapSelect is built on top of the real `<select>` - the change events FTable listens for are still fired on that element.
+
+### Accessing the SnapSelect instance
+The instance is stored on the select element as `select._snapselect`, so you can call SnapSelect's own API (e.g. `clear()`, `setPlaceholder()`, `refresh()`) on it. FTable itself uses `_snapselect.clear()` when you press the search **Reset** button.

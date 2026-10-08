@@ -1,12 +1,12 @@
 # FTable API Reference - Methods
 
 Static methods:  
-- [FTable.waitForFieldReady](#ftable.waitforfieldready)
-- [FTableHttpClient.get](#ftablehttpclient.get)
-- [FTableHttpClient.post](#ftablehttpclient.post)
+- [FTable.waitForFieldReady](#ftablewaitforfieldready)
+- [FTable.setMessages](#ftablesetmessages)
+- [FTableHttpClient.get](#ftablehttpclientget)
+- [FTableHttpClient.post](#ftablehttpclientpost)
 
 Instance methods:  
-- [addRecordToTable](#addrecordtotable)
 - [bulkDelete](#bulkdelete)
 - [closeChildTable](#closechildtable)
 - [deleteRecord](#deleterecord)
@@ -22,7 +22,9 @@ Instance methods:
 - [hideColumn](#hidecolumn)
 - [load](#load)
 - [openChildTable](#openchildtable)
+- [performCreate](#performcreate)
 - [performDelete](#performdelete)
+- [performUpdate](#performupdate)
 - [recalcColumnWidths](#recalccolumnwidths)
 - [recalcColumnWidthsOnce](#recalccolumnwidthsonce)
 - [reload](#reload)
@@ -36,6 +38,7 @@ Instance methods:
 - [toggleRowSelection](#togglerowselection)
 - [updateRowData](#updaterowdata)
 - [updateFullRowData](#updatefullrowdata)
+- [Additional public methods](#additional-public-methods)
 
 ---
 
@@ -46,7 +49,25 @@ See the events section for examples
 
 ### Syntax:
 ```javascript
-FTable.waitForFieldReady('myfieldname', e.form);
+FTable.waitForFieldReady('myfieldname', e.form, 5000);
+```
+
+### Parameters:
+- **fieldName**: The name of the field to wait for.
+- **form**: The form element containing the field.
+- **timeout** *(optional, default `5000`)*: Maximum time in ms to wait.
+
+The returned promise resolves with the field's input element. It only works for `<select>` elements; when `form` is missing or the field is not a select, the promise never resolves.
+
+---
+
+## FTable.setMessages
+
+Overrides the default localization strings (see [localization](api_localization)). Call it **before** creating FTable instances: every instance takes a copy of the messages when it is created, so already-created tables keep their original strings.
+
+### Syntax:
+```javascript
+FTable.setMessages({ deleteText: 'Verwijderen' });
 ```
 
 ---
@@ -83,44 +104,32 @@ do a ftable-post
 
 ---
 
-## addRecordToTable
+## performCreate
 
-This method is used to add a new record to the table programmatically.
+Performs the actual create request to the [`createAction`](api_actions#createaction). This is what the "Save" button of the create form calls.
 
 ### Syntax:
 ```javascript
-table.addRecordToTable(record)
+const result = await table.performCreate(data)
 ```
 
 ### Parameters:
-- **record**: The record object to add (required).
+- **data**: The record data to post (the field names are the parameter names).
+
+### Returns:
+The server response object (`{ Result: 'OK', Record, Message }`).
+
+There is no method to insert a row into the table locally: after a successful create FTable calls `reload()`, so the new record comes from the server. If you only want to add a record to the UI without touching the server, use `table.showAddRecordForm()`/`table.load()` or add the row yourself and call `table.recalcColumnWidths()`.
 
 ### Example:
-```javascript
-const table = new FTable('#StudentTableContainer', { /*...*/ });
-
-table.addRecordToTable({
-        Name: 'My full Student name',
-        EmailAddress: 'test123@example.com',
-        Password: '123',
-        Gender: 'M',
-        CityId: 4,
-        BirthDate: '2002-11-18',
-        Education: '2',
-        About: 'Adding test record',
-        IsActive: true,
-        RecordDate: '2011-11-12'
-});
-```
-If you want to update the backend server too, use performCreate:
 ```javascript
 async function addRecordWithServer(data) {
     try {
         const result = await table.performCreate(data);
         if (result.Result === 'OK') {
             const record = result.Record || data;
-            table.addRecord(record); // Add to UI
             table.emit('recordAdded', { record, serverResponse: result });
+            table.reload(); // brings the new record into the table
             return record;
         } else {
             table.showError(result.Message || 'Create failed');
@@ -140,12 +149,15 @@ addRecordWithServer({
 
 ## bulkDelete
 
-Deletes the selected rows from the server and table (combination of deleteRows and getSelectedRows).
+Deletes all currently selected rows from the server and the table (shows a confirmation dialog first, then performs a delete per selected record key).
 
 ### Syntax:
 ```javascript
-table.bulkDelete()
+table.bulkDelete(confirmMessage)
 ```
+
+### Parameters:
+- **confirmMessage** *(optional)*: text of the confirmation dialog, defaults to `messages.deleteConfirmation`.
 
 ---
 
@@ -165,39 +177,35 @@ table.closeChildTable(row)
 
 ## deleteRecord
 
-Deletes an existing record from the table programmatically.
+Deletes the record of a row: shows the confirmation dialog, posts the record key to the [`deleteAction`](api_actions#deleteaction) and removes the row (plus reloads the table when paging is enabled).
 
 ### Syntax:
 ```javascript
-table.deleteRecord(options)
+table.deleteRecord(row)
 ```
 
 ### Parameters:
-- **key**: The key (ID) of the record to delete (required).
-- **clientOnly** (boolean, default: `false`): If `true`, the record is only deleted from the table, not from the server.
-- **animationsEnabled** (boolean, default: table's behavior): If `false`, no animation is shown.
-- **url** (string, default: `deleteAction` of the table): A custom URL for deleting the record.
-- **success** (function): Callback when the record is successfully deleted.
-- **error** (function): Callback if an error occurs.
+- **row**: The DOM row element of the record to delete (e.g. from `table.getRowByKey(42)`).
 
 ### Example:
 ```javascript
 const table = new FTable('#StudentTableContainer', { /*...*/ });
 
-table.deleteRecord({
-    key: 42
-});
+// asks for confirmation, then deletes record 42
+table.deleteRecord(table.getRowByKey(42));
 ```
+
+To customize the confirmation dialog, use the [`deleteConfirmation`](api_general#deleteconfirmation) option. To delete without any dialog/UI handling, call [`performDelete`](#performdelete) yourself.
 
 ---
 
 ## deleteRows
 
-Deletes the specified rows from the server and table. This method can be combined with getSelectedRows method. Thus, you can get selected rows and pass to deleteRows method to delete them.
+Deletes the specified rows from the server and table. This method can be combined with getSelectedRows method. Thus, you can get selected rows and pass their keys to deleteRows method to delete them. Shows a confirmation dialog first.
 
 ### Syntax:
 ```javascript
-table.deleteRows(rowskeys)
+table.deleteRows(rowkeys)
 ```
 
 ### Parameters:
@@ -337,7 +345,7 @@ const table = new FTable('#PersonTable', { /*...*/ });
 const selectedRows = table.getSelectedRows();
 
 selectedRows.forEach(function(row) {
-    const recordKey = row.recordKey; // contains the row key id
+    const recordKey = row.dataset.recordKey; // contains the row key id
     const record = row.recordData; // contains all columns
     const personId = record.PersonId;
     const name = record.Name;
@@ -348,7 +356,7 @@ selectedRows.forEach(function(row) {
 
 ## getSortingInfo
 
-Returns an array of field names with their current sorting (ASC/DESC).
+Returns a single localized string with the current sorting, e.g. `'Name (ascending), Age (descending)'` (an empty string when the table is not sorted).
 
 ### Syntax:
 ```javascript
@@ -390,7 +398,7 @@ table.load({ CityId: 2, Name: 'Halil' });
 table.load({ CityId: 5 }, { fromPage1: true });
 ```
 
-If parameters are given via the load call and the same parameters exist in the `listQueryParams` option, the ones in the load call add/override params defined in the `listQueryParams` option.
+If parameters are given via the load call, they are merged with the parameters coming from the `listQueryParams` option; on a name collision the `listQueryParams` value wins (it is merged in last).
 
 > **Note:** The `load` call emits a `recordsLoaded` event on completion. Use `table.on('recordsLoaded', callback)` to execute a callback function after loading.
 
@@ -402,13 +410,13 @@ Opens a child table for a table row.
 
 ### Syntax:
 ```javascript
-table.openChildTable(row, tableOptions, opened)
+table.openChildTable(row, tableOptions, onInit)
 ```
 
 ### Parameters:
 - **row**: The DOM row element.
 - **tableOptions**: Standard FTable options for the child table.
-- **opened**: Callback function called when the child table is opened.
+- **onInit**: Callback function called when the child table is created. It receives the child **FTable instance** itself.
 
 ### Example:
 ```javascript
@@ -424,62 +432,63 @@ const table = new FTable('#PersonTable', {
             create: false,
             listClass: 'child-opener-image-column',
             display: function (personData) {
-                // Create an image that will be used to open the child table
-                const img = document.createElement('img');
-                img.className = 'child-opener-image';
-                img.src = '/Content/images/Misc/phone.png';
-                img.title = 'Edit phone numbers';
-                
-                // Open child table when user clicks the image
-                img.addEventListener('click', function () {
-                    table.openChildTable(
-                        img.closest('tr'),
-                        {
-                            title: personData.record.Name + ' - Phone numbers',
-                            actions: {
-                                listAction: '/PagingPerson/PhoneList?PersonId=' + personData.record.PersonId,
-                                deleteAction: '/PagingPerson/DeletePhone',
-                                updateAction: '/PagingPerson/UpdatePhone',
-                                cloneAction: '/PagingPerson/ClonePhone',
-                                createAction: '/PagingPerson/CreatePhone?PersonId=' + personData.record.PersonId
-                            },
-                            fields: {
-                                PhoneId: {
-                                    key: true,
-                                    create: false,
-                                    edit: false,
-                                    list: false
-                                },
-                                PhoneType: {
-                                    title: 'Phone type',
-                                    width: '30%',
-                                    options: { '1': 'Home phone', '2': 'Office phone', '3': 'Cell phone' }
-                                },
-                                Number: {
-                                    title: 'Phone Number',
-                                    width: '30%'
-                                },
-                                RecordDate: {
-                                    title: 'Record date',
-                                    width: '20%',
-                                    type: 'date',
-                                    displayFormat: 'dd.mm.yy',
-                                    create: false,
-                                    edit: false
-                                }
-                            }
-                        }, 
-                        function (data) { // opened handler
-                            data.childTable.load();
-                        }
-                    );
-                });
-                
-                // Return image to show on the person row
-                return img;
+                // display must return html (it is written as innerHTML), so no click handlers here
+                return '<img class="child-opener-image" src="/Content/images/Misc/phone.png" ' +
+                       'title="Edit phone numbers" data-person-id="' + personData.record.PersonId + '">';
             }
         }
     }
+});
+
+// Open the child table when the image in the Phones column is clicked (event delegation)
+table.elements.table.addEventListener('click', function (e) {
+    const img = e.target.closest('.child-opener-image');
+    if (!img) return;
+
+    const row = img.closest('tr');
+    const personId = img.dataset.personId;
+
+    table.openChildTable(
+        row,
+        {
+            title: row.recordData.Name + ' - Phone numbers',
+            actions: {
+                listAction: '/PagingPerson/PhoneList?PersonId=' + personId,
+                deleteAction: '/PagingPerson/DeletePhone',
+                updateAction: '/PagingPerson/UpdatePhone',
+                cloneAction: '/PagingPerson/ClonePhone',
+                createAction: '/PagingPerson/CreatePhone?PersonId=' + personId
+            },
+            fields: {
+                PhoneId: {
+                    key: true,
+                    create: false,
+                    edit: false,
+                    list: false
+                },
+                PhoneType: {
+                    title: 'Phone type',
+                    width: '30%',
+                    options: { '1': 'Home phone', '2': 'Office phone', '3': 'Cell phone' }
+                },
+                Number: {
+                    title: 'Phone Number',
+                    width: '30%'
+                },
+                RecordDate: {
+                    title: 'Record date',
+                    width: '20%',
+                    type: 'date',
+                    dateFormat: 'dd.mm.yy',
+                    create: false,
+                    edit: false
+                }
+            }
+        }, 
+        function (childTable) { // onInit handler: receives the child FTable instance
+            childTable.load();
+        }
+    );
 });
 ```
 
@@ -572,6 +581,44 @@ When you want to override the default Delete action flow, you can call this meth
 
 ---
 
+## performUpdate
+
+Performs the actual update request to the [`updateAction`](api_actions#updateaction). This is what the "Save" button of the edit form calls.
+
+### Syntax:
+```javascript
+const result = await table.performUpdate(data)
+```
+
+### Parameters:
+- **data**: The record data to post (include the key field so the server knows which record to update).
+
+### Returns:
+The server response object (`{ Result: 'OK', Record, Message }`).
+
+### Example:
+```javascript
+async function updateRecordWithServer(key, newData) {
+    try {
+        const result = await table.performUpdate(newData);
+        if (result.Result === 'OK') {
+            const row = table.getRowByKey(key);
+            if (row) {
+                table.updateRowData(row, result.Record || newData);
+                table.emit('recordUpdated', { record: result.Record || newData, row, serverResponse: result });
+            }
+            table.reload();
+        } else {
+            table.showError(result.Message || 'Update failed');
+        }
+    } catch (error) {
+        table.showError(table.options.messages.serverCommunicationError);
+    }
+}
+```
+
+---
+
 ## recalcColumnWidths
 
 Recalculate the column widths when a table becomes visible. Can be useful in hidden tabs.
@@ -646,7 +693,7 @@ table.setColumnVisibility(columnName, visibility)
 
 ### Parameters:
 - **columnName**: The name of the column.
-- **visibility**: Can be `'true'` or `'false'`.
+- **visible**: A boolean: `true` shows the column, `false` hides it (columns that are currently sorted or marked `fixed` cannot be hidden).
 
 ---
 
@@ -656,8 +703,11 @@ Programmatically opens a "create new record" form dialog.
 
 ### Syntax:
 ```javascript
-table.showAddRecordForm()
+table.showAddRecordForm(record)
 ```
+
+### Parameters:
+- **record** *(optional, default `{}`)*: values to prefill the form with (this is also what the clone button uses).
 
 ---
 
@@ -678,7 +728,7 @@ Shows the table error modal with custom content (html allowed)
 
 ### Syntax:
 ```javascript
-table.showInfo(customtext)
+table.showError(customtext)
 ```
 
 ---
@@ -725,11 +775,11 @@ Updates an existing record on the table programmatically.
 
 ### Syntax:
 ```javascript
-table.updateRowData(curRecord, newRecord)
+table.updateRowData(row, newData)
 ```
 
 ### Parameters:
-- **curRecord**: The record object to update (required).
+- **row**: The DOM row element to update (required) - e.g. `table.getRowByKey(42)`.
 - **newRecord**: The object containing modified keys. Only the modifications are needed and used to update the relevant column in the table.
 
 **Remark**: this does not call or emit any event handlers, so if you want extra actions after calling this, you'll need to do it in your own functions.
@@ -776,3 +826,45 @@ updateRecordWithServer(5, {
 ## updateFullRowData
 
 Does the same as updateRowData but rerenders the complete row, not just the changed fields.
+
+### Syntax:
+```javascript
+table.updateFullRowData(row, newData)
+```
+
+### Parameters:
+- **row**: The DOM row element to update.
+- **newData**: The object containing the (modified) values for the row.
+
+---
+
+## Additional public methods
+
+These methods are also part of the public API of an FTable instance:
+
+| Method | Description |
+| ------ | ----------- |
+| `table.setOption(key, value)` | Overwrites a general option at runtime (returns the instance). Only affects code that reads the option afterwards; for paging use `changePageSize`. |
+| `table.getState()` | Returns a copy of the internal state (`records`, `totalRecordCount`, `currentPage`, `isLoading`, `selectedRecords`, `sorting`, `searchQueries`). |
+| `table.changePage(pageNumber)` | Jumps to a page (clamped between 1 and the last page) and loads it. |
+| `table.changePageSize(newSize)` | Sets the number of rows per page, resets to page 1, loads and saves the preference. |
+| `table.sortByColumn(fieldName, isCtrlPressed)` | Sorts by a column programmatically (same behaviour as clicking the header). |
+| `table.clearAllSelections()` | Deselects all rows. |
+| `table.toggleSelectAll(selectAll)` | Selects or deselects all rows. |
+| `table.addFilter(fieldName, value, operator)` | Stores a filter in the table state (chainable). *Note: the current build only stores it - the filters are not sent to the listAction, use `load(queryParams)` or [`listQueryParams`](api_general#listqueryparams) for server-side filtering.* Passing an empty value removes the filter for that field. |
+| `table.clearFilters()` | Empties the stored filters (chainable). |
+| `table.clearListCache()` | Clears the cached list/option queries so the next load is fresh. |
+| `table.restoreSelections()` | Re-applies the selection that was preserved by `reload(true)`. |
+| `table.resetSearch()` | Clears all toolbar search inputs and state, then reloads. |
+| `table.exportToCSV(filename)` | Downloads the visible table as a CSV file (default name `'table-data.csv'`). |
+| `table.printTable()` | Opens a popup window with the table and calls `print()` on it. |
+| `table.closeAllChildTables()` | Closes every open child table. |
+| `table.addToolbarButton(options)` | Adds a toolbar button (`{ text, className, id, title, onClick }`) and returns it. |
+| `table.showColumnSelectionMenu(e)` | Opens the column visibility menu (normally opened by right-clicking a header or the column select button). |
+| `table.enableColumnReorder()` | Enables drag-and-drop column reordering (called for you during init). |
+| `table.reorderColumnsByName(sourceField, targetField, insertAfter)` | Moves a column in the column order, emits the `columnsReordered` event and saves the order. |
+| `table.resetColumnOrder()` | Restores the originally defined column order. |
+| `table.confirm(title, message, options)` | Shows FTable's confirm dialog, resolves to `true`/`false`. Also available as `FTable.confirm`. |
+| `table.alert(title, message, options)` | Shows FTable's alert dialog. Also available as `FTable.alert`. |
+| `table.getKeyValue(record)` | Returns the value of the key field of a record. |
+| `table.removeRowFromTable(row)` | Removes a row element from the DOM without touching the server. |
