@@ -115,6 +115,7 @@ To initialize a **fTable** instance, create a new `FTable` object (for example w
 - [placeholder](api_fieldoptions#placeholder)
 - [searchable](api_fieldoptions#searchable)
 - [searchAttributes](api_fieldoptions#searchattributes)
+- [searchClass](api_fieldoptions#searchclass)
 - [searchDateFormat](api_fieldoptions#searchdateformat)
 - [searchOptions](api_fieldoptions#searchoptions)
 - [searchPlaceholder](api_fieldoptions#searchplaceholder)

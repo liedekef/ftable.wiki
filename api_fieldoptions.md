@@ -25,6 +25,7 @@
 - [placeholder](#placeholder)
 - [searchable](#searchable)
 - [searchAttributes](#searchattributes)
+- [searchClass](#searchclass)
 - [searchDateFormat](#searchdateformat)
 - [searchOptions](#searchoptions)
 - [searchPlaceholder](#searchplaceholder)
@@ -72,28 +73,28 @@ FieldName: {
 ---
 
 ### dateFormat
-- **Type**: String
+- **Type**: text
 - **Default**: none
 - **Description**: per-field override of the generic option `'defaultDateFormat'`. Format of a date field if a datepicker is detected (fdatepicker currently). See the format of the accordingly detected datepicker. If no datepicker is detected, this value is ignored, but see `'dateLocale`'
 
 ---
 
 ## dateLocale
-- **Type**: String
+- **Type**: text
 - **Default**: None,
 - **Description**: per-field override of the generic option `'defaultDateLocale'`. Defines the locale used to display values for a field of type 'date' in case no specific datepicker is used. Example: `'nl-BE'` or `'en-US'`.
 
 ---
 
 ## defaultValue
-- **Type**: String
+- **Type**: text
 - **Default**: None
 - **Description**: Sets a default value for the field. It must be a valid value (e.g., for an option list, it must be one of the options).
 
 ---
 
 ## dependsOn
-- **Type**: String (comma-separated field names)
+- **Type**: text (comma-separated field names)
 - **Default**: None
 - **Description**: Used to create **cascaded dropdowns**. If a combobox field depends on another combobox, FTable can automatically create cascaded dropdowns. The dependsOn can also be a text field (or anything that supports getting the value).
 
@@ -156,7 +157,7 @@ Use this for calculated columns, child tables, etc.
 ---
 
 ## explain
-- **Type**: String
+- **Type**: text
 - **Default**: None
 - **Description**: Allows you to create an extra explanation for an input field (in the create/edit forms) just below the input field.
 
@@ -233,7 +234,7 @@ description: {
 ---
 
 ## inputAttributes
-- **Type**: String
+- **Type**: text
 - **Default**: None
 - **Description**: Adds html attributes to the input element for this field in create/edit forms.
   FTable does form validation (as a regular form) before submit, so if you set this to e.g. "required", the required attribute will be set to the input field.
@@ -248,14 +249,14 @@ MyTextField: {
 ---
 
 ## inputClass
-- **Type**: String
+- **Type**: text
 - **Default**: None
 - **Description**: Adds one or more CSS classes to the input element for this field in create/edit forms.
 
 ---
 
 ## inputTitle
-- **Type**: String
+- **Type**: text
 - **Default**: None
 - **Description**: Sets a different title for the field in create/edit forms. If not set, the [`title`](#title) option is used.
 
@@ -278,21 +279,21 @@ MyTextField: {
 ---
 
 ## listClass
-- **Type**: String
+- **Type**: text
 - **Default**: None
 - **Description**: Adds a CSS class to the table cell (`<th>` and `<td>`) for this field. Applied to columns in both header row and regular rows.
 
 ---
 
 ## listClassEntry
-- **Type**: String
+- **Type**: text
 - **Default**: None
 - **Description**: Adds a CSS class to the table body cell (`<td>`) for this field.
 
 ---
 
 ## listClassHeader
-- **Type**: String
+- **Type**: text
 - **Default**: None
 - **Description**: Adds a CSS class to the table header cell (`<th>`) for this field.
 
@@ -476,6 +477,13 @@ All possible options:
 
 ---
 
+## searchClass
+- **Type**: text
+- **Default**: None
+- **Description**: Adds one or more CSS classes to the searchbar field for this field.
+
+---
+
 ## searchDateFormat
 - **Type**: text
 - **Default**: none
@@ -498,7 +506,7 @@ All possible options:
 ---
 
 ## searchType
-- **Type**: String
+- **Type**: text
 - **Default**: empty (value of "type" is taken)
 - **Description**: the search type of a column is taken from the field type by default, but this allows to change that (so you can search via text on a select-field for example). Possible values are the same as [type](#type) (`'text'`, `'date'`, `'checkbox'`, `'select'`, `'datalist'`, ...).
 
@@ -512,21 +520,21 @@ All possible options:
 ---
 
 ## title
-- **Type**: String
+- **Type**: text
 - **Default**: None
 - **Description**: The column header in the table and label in the forms for this field.
 
 ---
 
 ## tooltip
-- **Type**: String
+- **Type**: text
 - **Default**: None
 - **Description**: The column html title which is shown as a tooltip when hovering over it.
 
 ---
 
 ## type
-- **Type**: String
+- **Type**: text
 - **Default**: `'text'`
 - **Description**: The data type for this field. Possible values:
   - `'password'`: Shows a password input.
@@ -553,7 +561,7 @@ mydatalist: {
 ---
 
 ## visibility
-- **Type**: String
+- **Type**: text
 - **Default**: `'visible'`
 - **Description**: Controls the visibility of the column. Possible values:
   - `'fixed'`: Always visible (cannot be hidden by the user).
